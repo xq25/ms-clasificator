@@ -144,4 +144,5 @@ Estado: fase 1 completada (paquetes y nombres). Fase 2 completada: todos los fea
 ## Documentación interna
 - [`docs/adr/`](docs/adr/README.md) — decisiones de arquitectura (ADR-001…)
 - [`docs/domain-model.md`](docs/domain-model.md) — modelo de dominio
+- [`docs/api/`](docs/api/README.md) — guía de consumo para el front: endpoints con ejemplos válidos e inválidos y colección de Postman (generados con `docs/api/generador/`)
 - [`docs/bugs-conocidos.md`](docs/bugs-conocidos.md) — bugs detectados pendientes de corrección
