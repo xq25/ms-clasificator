@@ -103,7 +103,7 @@ Catálogos que carga `02-data.sql`:
 ---
 
 ## Convenciones de desarrollo
-- Respuesta estándar: `ApiResponse<T>` con `success`, `data` y `message`.
+- Respuesta estándar: `ApiResponse<T>` con `success`, `data` y `message`, también en los errores del `GlobalExceptionHandler` y del `SecurityInterceptor`. Errores de formato de la petición: `400` (cuerpo, parámetros, `sortBy`), `404` (ruta), `405` (método), `413` (archivo), `415` (`Content-Type`) — bugs #24 y #25.
 - Paginación: `PageRequestDTO.toPageQuery()` → puerto devuelve `PageResult<T>` → `PagedResponse<T>` (ADR-007).
 - Mappers manuales (sin MapStruct): un Mapper por entidad en `<feature>/api/mapper/`.
 - Tests (ADR-008): unitarios de servicios con JUnit 5 + Mockito (sin Spring ni BD), de **caracterización** (fijan el comportamiento actual; bugs marcados `BUG CONOCIDO`). En `src/test/java/.../<feature>/application/<Servicio>Test.java`. Ejecutar: `mvnw test -Dtest='*ServiceTest,*ControllerTest,*ProviderTest' -Dsurefire.failIfNoSpecifiedTests=false`. Cubierto: `dataset`, `clinicalrecord` (4 servicios), `diagnosiscatalog`, `doctor` (3 servicios), `PatientService`, el adaptador `MsSecurityIdentityProvider`, `identity` (`InternalController` registro, `InternalService`), `classification` (2 servicios) y `medicalimage` (2 servicios): todos los servicios. `contextLoads` requiere MySQL + MinIO.

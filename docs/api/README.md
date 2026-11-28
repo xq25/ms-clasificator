@@ -33,16 +33,22 @@ Todas las rutas `/api/**`, salvo `/api/public/**`, exigen el JWT de ms-security:
 Authorization: Bearer <JWT>
 ```
 
-En cada petición, ms-clasificator le pregunta a ms-security si ese usuario puede usar esa URL con ese método. Las respuestas de este filtro **no** usan el formato `ApiResponse`; traen solo `message`:
+En cada petición, ms-clasificator le pregunta a ms-security si ese usuario puede usar esa URL con ese método. Las respuestas de este filtro usan el mismo formato `ApiResponse` que el resto de la API (`success: false`, `message`, `timestamp`), en UTF-8:
 
 | Caso | Código | Cuerpo |
 |---|---|---|
-| Sin header `Authorization` | `401` | `{"message": "Token de autorización faltante"}` |
-| Token inválido, vencido o sin permiso para la ruta | `403` | `{"message": "<mensaje de ms-security>"}` (p. ej. `Token inválido o usuario no encontrado`) |
-| ms-security no respondió o rechazó la validación | `401` | `{"message": "Error al validar permisos"}` |
-| ms-security respondió vacío | `500` | `{"message": "Respuesta inválida del servicio de seguridad"}` |
+| Sin header `Authorization` | `401` | `message`: `Token de autorización faltante` |
+| Token inválido, vencido o sin permiso para la ruta | `403` | `message`: el mensaje de ms-security (p. ej. `Token inválido o usuario no encontrado`) |
+| ms-security no respondió o rechazó la validación | `401` | `message`: `Error al validar permisos` |
+| ms-security respondió vacío | `500` | `message`: `Respuesta inválida del servicio de seguridad` |
 
-> ⚠️ Estas respuestas salen con `Content-Type: application/json;charset=ISO-8859-1`, así que las tildes llegan en ISO-8859-1 (bug #25 en [bugs-conocidos.md](../bugs-conocidos.md)). Decida el flujo por el **código HTTP**, no por el texto.
+```json
+{
+  "success": false,
+  "message": "Token de autorización faltante",
+  "timestamp": "2026-11-28T15:26:16.438"
+}
+```
 
 ## 3. Formato de respuesta (`ApiResponse`)
 
@@ -76,28 +82,34 @@ Todas las respuestas de los controladores (salvo los endpoints internos, que dev
 |---|---|
 | `200` | Éxito (lecturas, actualizaciones, retiros/borrados y algunas altas). |
 | `201` | Alta exitosa en la mayoría de los `POST` (cada endpoint indica el suyo). |
-| `400` | **Validación** del cuerpo o de la paginación (`message` = `campo: mensaje, campo: mensaje`) y **errores de negocio** (incluido "no encontrado": el servicio no usa `404`). |
+| `400` | **Validación** del cuerpo o de la paginación (`message` = `campo: mensaje, campo: mensaje`), **formato inválido** de la petición (sección 4.1) y **errores de negocio** (incluido "registro no encontrado"). |
+| `404` | La **ruta** no existe. Un registro inexistente responde `400` con su mensaje. |
+| `405` | Método HTTP no permitido para la ruta. |
+| `413` | El archivo supera el tamaño máximo de subida. |
+| `415` | `Content-Type` no soportado (p. ej. `text/plain` donde se espera JSON). |
 | `401` / `403` | Filtro de seguridad (sección 2). |
 | `503` | ms-security falló al dar de alta o consultar un paciente/doctor (verificar usuario, asignar rol, nombre/email). El alta no deja nada guardado. |
-| `500` | Error interno… y hoy también varios errores de formato del cliente (ver abajo). |
+| `500` | Error interno no esperado. |
 
-### Errores de formato que hoy responden `500` (bug #24)
+### 4.1 Errores de formato de la petición
 
-El manejador global trata como "error interno" las excepciones que Spring lanza antes de llegar al servicio. Verificado en ejecución: estos casos responden `500` con `"Error interno del servidor. Por favor intente más tarde."`:
+Todos responden con `ApiResponse` y un mensaje que indica qué corregir (verificado en ejecución):
 
-| Caso | Ejemplo |
-|---|---|
-| JSON mal formado | `{"name": "x",` |
-| Valor de enum inexistente | `"type": "NUMERO"` en un dato primitivo |
-| Fecha con formato distinto a `yyyy-MM-dd` | `"visitDate": "15/03/2024"` |
-| Id no numérico en la ruta | `GET /api/datasets/abc` |
-| Query param obligatorio faltante | `GET /api/patients/search/by-document` sin `query` |
-| `sortBy` con un campo que no existe | `?sortBy=noExiste` |
-| Ruta o método inexistentes | `GET /api/no-existe`, `PATCH /api/datasets/1` |
-| Multipart incompleto | subida sin `file` o sin `medicalImageTypeId` |
-| `Content-Type` distinto de JSON | `text/plain` en un `POST` |
-
-Hasta que se corrija, valide estos formatos en el front antes de enviar.
+| Caso | Código | `message` |
+|---|---|---|
+| JSON mal formado | `400` | `El cuerpo de la petición no es un JSON válido` |
+| Cuerpo ausente en un `POST`/`PUT` | `400` | `Falta el cuerpo de la petición` |
+| Valor de enum inexistente | `400` | `Valor inválido para 'type': 'NUMERO'. Valores permitidos: STRING, INTEGER, ...` |
+| Fecha con formato distinto a `yyyy-MM-dd` | `400` | `Formato inválido para 'visitDate': '15/03/2024'. Use yyyy-MM-dd` |
+| Tipo incorrecto en un campo del cuerpo | `400` | `Valor inválido para 'campo': 'valor'` |
+| Id no numérico en la ruta | `400` | `El parámetro 'id' debe ser numérico (recibido: 'abc')` |
+| Query param obligatorio faltante | `400` | `Falta el parámetro obligatorio 'query'` |
+| Parte multipart faltante | `400` | `Falta la parte obligatoria 'file'` |
+| `sortBy` con un campo que no existe | `400` | `No se puede ordenar por 'noExiste': no es un campo de Patient` |
+| Ruta inexistente | `404` | `Ruta no encontrada: /api/no-existe` |
+| Método no permitido | `405` | `Método PATCH no permitido para esta ruta` |
+| `Content-Type` no soportado | `415` | `Content-Type 'text/plain' no soportado; use application/json, ...` |
+| Archivo mayor al límite de subida | `413` | `El archivo supera el tamaño máximo permitido` |
 
 ## 5. Paginación
 
@@ -107,7 +119,7 @@ Los listados paginados aceptan estos query params (todos opcionales):
 |---|---|---|---|
 | `page` | `0` | ≥ 0 | `400` `page: debe ser mayor que o igual a 0` |
 | `size` | `10` | 1–100 | `400` `size: El tamaño de página no puede superar 100 registros` |
-| `sortBy` | `id` | nombre de un campo de la entidad | `500` si el campo no existe (bug #24) |
+| `sortBy` | `id` | nombre de un campo de la entidad | `400` `No se puede ordenar por '…': no es un campo de …` |
 | `direction` | `asc` | `asc` o `desc` | — |
 
 Respuesta (`data`):
