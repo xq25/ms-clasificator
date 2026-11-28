@@ -16,6 +16,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import tools.jackson.databind.ObjectMapper;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -31,6 +35,10 @@ public class SecurityInterceptor implements HandlerInterceptor {
     @Value("${ms.security.url}")
     private String securityUrl;
 
+    // Mismo mapper JSON que usan los controladores: las respuestas del filtro salen con el formato de ApiResponse
+    @Autowired
+    private ObjectMapper objectMapper;
+
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         // Extraemos los valores de la petición (Front)
@@ -41,9 +49,7 @@ public class SecurityInterceptor implements HandlerInterceptor {
         // Si NO trae headers de autorización, lanzamos excepción
         if (authHeader == null || authHeader.isEmpty()) {
             logger.warn("Token de autorización faltante para: {} {}", method, url);
-            response.setStatus(HttpStatus.UNAUTHORIZED.value());
-            response.setContentType("application/json");
-            response.getWriter().write("{\"message\": \"Token de autorización faltante\"}");
+            writeError(response, HttpStatus.UNAUTHORIZED, "Token de autorización faltante");
             return false;
         }
 
@@ -85,13 +91,7 @@ public class SecurityInterceptor implements HandlerInterceptor {
 
                 logger.error("Respuesta vacía del MS Security");
 
-                response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
-                response.setContentType("application/json");
-
-                response.getWriter().write(
-                        "{\"message\": \"Respuesta inválida del servicio de seguridad\"}"
-                );
-
+                writeError(response, HttpStatus.INTERNAL_SERVER_ERROR, "Respuesta inválida del servicio de seguridad");
                 return false;
             }
 
@@ -109,22 +109,24 @@ public class SecurityInterceptor implements HandlerInterceptor {
             // ACCESS DENIED ( Token Invalido o Permisos insuficientes )
             logger.warn("{} para: {} {}", apiResponse.getMessage(), method, url);
 
-            response.setStatus(HttpStatus.FORBIDDEN.value());
-            response.setContentType("application/json");
-
-            response.getWriter().write("{\"message\": \"" + apiResponse.getMessage() + "\"}");
+            writeError(response, HttpStatus.FORBIDDEN, apiResponse.getMessage());
             return false;
 
         } catch (Exception error) {
 
             logger.error("Error al validar permisos: {}", error.getMessage());
-            response.setStatus(HttpStatus.UNAUTHORIZED.value());
-            response.setContentType("application/json");
-
-            response.getWriter().write("{\"message\": \"Error al validar permisos\"}");
+            writeError(response, HttpStatus.UNAUTHORIZED, "Error al validar permisos");
             return false;
 
         }
+    }
+
+    // Bug #25: UTF-8 explícito (antes salía ISO-8859-1) y formato ApiResponse, igual que el resto de la API
+    private void writeError(HttpServletResponse response, HttpStatus status, String message) throws IOException {
+        response.setStatus(status.value());
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        response.getWriter().write(objectMapper.writeValueAsString(ApiResponse.error(message)));
     }
 }
 
