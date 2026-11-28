@@ -100,6 +100,7 @@ public class MedicalImageMapper implements Mapper<MedicalImage, MedicalImageCrea
                 .contentType(entity.getContentType())
                 .fileSize(entity.getFileSize())
                 .medicalImageTypeName(entity.getMedicalImageType() != null ? entity.getMedicalImageType().getName() : null)
+                .medicalImageTypeActive(entity.getMedicalImageType() != null ? entity.getMedicalImageType().getActive() : null)
                 .createdAt(entity.getCreatedAt())
                 .active(entity.getActive())
                 .build();
