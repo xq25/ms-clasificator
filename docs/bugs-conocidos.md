@@ -8,6 +8,8 @@ Cada corrección se hace en su propia rama `fix/`. Si el bug tiene un test de ca
 
 | # | Ubicación | Problema | Impacto | Test |
 |---|-----------|----------|---------|------|
+| 24 | `GlobalExceptionHandler` | Las excepciones que Spring lanza antes de llegar al servicio caen en el manejador genérico y responden `500` "Error interno": JSON mal formado, enum o fecha inválidos, id no numérico en la ruta, query param obligatorio faltante, `sortBy` inexistente, ruta o método inexistentes, multipart incompleto y `Content-Type` no soportado (verificado en ejecución, ver [api/README.md](api/README.md)) | El front recibe `500` por errores propios del cliente; deberían ser `400`, `404`, `405` o `415` con un mensaje útil | — (capa web) |
+| 25 | `SecurityInterceptor` | Las respuestas `401`/`403`/`500` del filtro se escriben sin `charset=UTF-8` (salen como `ISO-8859-1`) y con un formato distinto de `ApiResponse` (solo `message`) | Las tildes de esos mensajes llegan mal codificadas al front y el formato de error no es uniforme | — (capa web) |
 
 ## Resueltos
 
