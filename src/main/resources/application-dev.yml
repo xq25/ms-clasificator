@@ -31,5 +31,6 @@ storage:
 # ============================================================
 logging:
   level:
-    Backend.ms_clasificator: DEBUG
+    backend.msclasificator: DEBUG
     io.minio: INFO
+    org.hibernate.SQL: DEBUG        # imprime cada SQL ejecutado (solo desarrollo local)
