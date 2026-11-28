@@ -14,7 +14,6 @@ import backend.msclasificator.medicalimage.domain.MedicalImageType;
 import backend.msclasificator.doctor.application.port.out.EvaluationAreaRepository;
 import backend.msclasificator.medicalimage.application.port.out.MedicalImageTypeRepository;
 import backend.msclasificator.dataset.application.port.out.DatasetRepository;
-import backend.msclasificator.medicalimage.application.port.out.MedicalImageRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -26,9 +25,6 @@ import java.util.List;
 public class MedicalImageTypeService {
     @Autowired
     private MedicalImageTypeRepository medicalImageTypeRepository;
-
-    @Autowired
-    private MedicalImageRepository medicalImgRepository;
 
     @Autowired
     private EvaluationAreaRepository evaluationAreaRepository;

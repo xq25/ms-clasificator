@@ -18,6 +18,9 @@ public class MedicalImageSummaryDTO {
     private String provider;
     private String contentType;
     private String medicalImageTypeName;
+
+    // false si el tipo de la imagen está retirado (soft delete, ADR-013)
+    private Boolean medicalImageTypeActive;
     private Long fileSize;
     private LocalDateTime createdAt;
 

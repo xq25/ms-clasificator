@@ -36,7 +36,7 @@ Se necesita poder sacarlas de circulación sin perder el historial.
 
 ### 3. `MedicalImageType`
 - **Dataset activo:** retirar un tipo que tiene un dataset activo se **bloquea**; primero se retira el dataset. Como clasificar exige un dataset activo del tipo (ADR-010), una vez retirado el tipo nadie puede clasificar sus imágenes.
-- **Imágenes:** un tipo retirado no admite imágenes nuevas ("El tipo de imagen '…' está retirado"). Las existentes siguen visibles (por id, por historia clínica, en el listado general y por tipo) y muestran que su tipo está retirado.
+- **Imágenes:** un tipo retirado no admite imágenes nuevas ("El tipo de imagen '…' está retirado"). Las existentes siguen visibles (por id, por historia clínica, en el listado general y por tipo) y muestran que su tipo está retirado. En los listados, el resumen de la imagen lo indica con `medicalImageTypeActive`.
 - **Nombre único solo entre activos:** se quita el índice único de `medical_image_type.name`; la unicidad la valida el servicio.
 - **Área de evaluación:** al retirar el tipo se le quita el área (`retire()` la pone en `null`). El área solo da permiso para clasificar, que ya no aplica, y así el tipo retirado no impide borrar el área.
 - Para crear o editar datasets, un tipo retirado se trata como inexistente (los puertos leen solo activos).

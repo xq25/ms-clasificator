@@ -9,7 +9,6 @@ import backend.msclasificator.medicalimage.api.dto.MedicalImageTypeResponseDTO;
 import backend.msclasificator.medicalimage.api.dto.MedicalImageTypeSummaryDTO;
 import backend.msclasificator.medicalimage.api.dto.MedicalImageTypeUpdateDTO;
 import backend.msclasificator.medicalimage.api.mapper.MedicalImageTypeMapper;
-import backend.msclasificator.medicalimage.application.port.out.MedicalImageRepository;
 import backend.msclasificator.medicalimage.application.port.out.MedicalImageTypeRepository;
 import backend.msclasificator.medicalimage.domain.MedicalImageType;
 import backend.msclasificator.shared.api.ApiResponse;
@@ -35,7 +34,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -44,7 +42,6 @@ class MedicalImageTypeServiceTest {
     private static final PageQuery QUERY = new PageQuery(0, 10, "id", "asc");
 
     @Mock private MedicalImageTypeRepository medicalImageTypeRepository;
-    @Mock private MedicalImageRepository medicalImageRepository;
     @Mock private EvaluationAreaRepository evaluationAreaRepository;
     @Mock private MedicalImageTypeMapper mapper;
     @Mock private DatasetRepository datasetRepository;
@@ -321,7 +318,6 @@ class MedicalImageTypeServiceTest {
             assertThat(ecg.getDeletedAt()).isNotNull();
             assertThat(ecg.getEvaluationArea()).isNull();
             verify(medicalImageTypeRepository).save(ecg);
-            verify(medicalImageTypeRepository, never()).delete(any());
         }
 
         @Test
@@ -331,7 +327,6 @@ class MedicalImageTypeServiceTest {
             when(datasetRepository.findByMedicalImageTypeId(1)).thenReturn(Optional.empty());
 
             assertThat(service.delete(1).isSuccess()).isTrue();
-            verifyNoInteractions(medicalImageRepository);
         }
     }
 

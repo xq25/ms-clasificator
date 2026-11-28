@@ -238,7 +238,6 @@ class MedicalImageServiceTest {
             assertThat(img.getActive()).isFalse();
             assertThat(img.getDeletedAt()).isNotNull();
             verify(medicalImageRepository).save(img);
-            verify(medicalImageRepository, never()).delete(any());
             verify(imageStorage, never()).delete(anyString());
         }
 

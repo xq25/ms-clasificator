@@ -17,6 +17,11 @@ import backend.msclasificator.diagnosiscatalog.domain.MedicalDiagnostic;
 import backend.msclasificator.medicalimage.domain.MedicalImage;
 import backend.msclasificator.medicalimage.domain.MedicalImageType;
 import backend.msclasificator.shared.api.ApiResponse;
+import backend.msclasificator.classification.api.dto.ClassificationDiagnosisSummaryDTO;
+import backend.msclasificator.shared.api.PageRequestDTO;
+import backend.msclasificator.shared.api.PagedResponse;
+import backend.msclasificator.shared.application.PageQuery;
+import backend.msclasificator.shared.application.PageResult;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -309,6 +314,75 @@ class ClassificationDiagnosisServiceTest {
             when(repository.count()).thenReturn(7L);
 
             assertThat(service.count().getData()).isEqualTo(7L);
+        }
+    }
+
+    @Nested
+    @DisplayName("findAll / findById / findByImageDiagnosticId")
+    class Lecturas {
+
+        private final PageQuery query = new PageQuery(0, 10, "id", "asc");
+
+        @Test
+        @DisplayName("findAll: página de resúmenes")
+        void findAll() {
+            ClassificationDiagnosis cd = asignado(i203);
+            ClassificationDiagnosisSummaryDTO summary = new ClassificationDiagnosisSummaryDTO();
+            when(repository.findAll(query)).thenReturn(new PageResult<>(List.of(cd), 0, 10, 1, 1, true));
+            when(mapper.toSummaryDTO(cd)).thenReturn(summary);
+
+            ApiResponse<PagedResponse<ClassificationDiagnosisSummaryDTO>> r = service.findAll(new PageRequestDTO());
+
+            assertThat(r.getMessage()).isEqualTo("Diagnósticos de imágenes obtenidos exitosamente");
+            assertThat(r.getData().getContent()).containsExactly(summary);
+        }
+
+        @Test
+        @DisplayName("findById existente: devuelve el DTO")
+        void findByIdExiste() {
+            ClassificationDiagnosis cd = asignado(i203);
+            ClassificationDiagnosisResponseDTO dto = new ClassificationDiagnosisResponseDTO();
+            when(repository.findById(7)).thenReturn(Optional.of(cd));
+            when(mapper.toResponseDTO(cd)).thenReturn(dto);
+
+            ApiResponse<ClassificationDiagnosisResponseDTO> r = service.findById(7);
+
+            assertThat(r.getData()).isSameAs(dto);
+            assertThat(r.getMessage()).isEqualTo("Diagnóstico encontrado");
+        }
+
+        @Test
+        @DisplayName("findById inexistente: error con el ID")
+        void findByIdNoExiste() {
+            when(repository.findById(7)).thenReturn(Optional.empty());
+
+            assertThat(service.findById(7).getMessage()).isEqualTo("Diagnóstico de imagen no encontrado con ID: 7");
+        }
+
+        @Test
+        @DisplayName("findByImageDiagnosticId con clasificación inexistente: error")
+        void porClasificacionInexistente() {
+            when(imageClassificationRepository.existsById(5)).thenReturn(false);
+
+            ApiResponse<PagedResponse<ClassificationDiagnosisSummaryDTO>> r = service.findByImageDiagnosticId(5, new PageRequestDTO());
+
+            assertThat(r.isSuccess()).isFalse();
+            assertThat(r.getMessage()).isEqualTo("ImageClassification no encontrado con ID: 5");
+        }
+
+        @Test
+        @DisplayName("findByImageDiagnosticId: página de sub-diagnósticos de la clasificación")
+        void porClasificacion() {
+            ClassificationDiagnosis cd = asignado(i203);
+            ClassificationDiagnosisSummaryDTO summary = new ClassificationDiagnosisSummaryDTO();
+            when(imageClassificationRepository.existsById(5)).thenReturn(true);
+            when(repository.findByImageClassificationId(5, query)).thenReturn(new PageResult<>(List.of(cd), 0, 10, 1, 1, true));
+            when(mapper.toSummaryDTO(cd)).thenReturn(summary);
+
+            ApiResponse<PagedResponse<ClassificationDiagnosisSummaryDTO>> r = service.findByImageDiagnosticId(5, new PageRequestDTO());
+
+            assertThat(r.getMessage()).isEqualTo("Diagnósticos obtenidos exitosamente");
+            assertThat(r.getData().getContent()).containsExactly(summary);
         }
     }
 }
