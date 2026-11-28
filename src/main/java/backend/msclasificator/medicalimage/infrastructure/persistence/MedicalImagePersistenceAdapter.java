@@ -55,11 +55,6 @@ class MedicalImagePersistenceAdapter implements MedicalImageRepository {
     }
 
     @Override
-    public boolean existsByMedicalImageTypeId(Integer medicalImageTypeId) {
-        return jpa.existsByMedicalImageTypeId(medicalImageTypeId);
-    }
-
-    @Override
     public void detachImagesByPatientId(Integer patientId) {
         jpa.detachImagesByPatientId(patientId);
     }
@@ -72,10 +67,5 @@ class MedicalImagePersistenceAdapter implements MedicalImageRepository {
     @Override
     public MedicalImage save(MedicalImage medicalImage) {
         return jpa.save(medicalImage);
-    }
-
-    @Override
-    public void delete(MedicalImage medicalImage) {
-        jpa.delete(medicalImage);
     }
 }

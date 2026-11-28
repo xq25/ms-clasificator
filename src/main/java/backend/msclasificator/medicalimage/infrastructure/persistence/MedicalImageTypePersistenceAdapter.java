@@ -78,9 +78,4 @@ class MedicalImageTypePersistenceAdapter implements MedicalImageTypeRepository {
     public MedicalImageType save(MedicalImageType medicalImageType) {
         return jpa.save(medicalImageType);
     }
-
-    @Override
-    public void delete(MedicalImageType medicalImageType) {
-        jpa.delete(medicalImageType);
-    }
 }

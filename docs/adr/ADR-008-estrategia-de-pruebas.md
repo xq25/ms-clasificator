@@ -43,7 +43,7 @@ Los puertos de persistencia (ADR-007) permiten probar los servicios de aplicaci�
 | `doctor` | Cubierto (`DoctorService`, `DoctorAreaService`, `EvaluationAreaService`) |
 | `diagnosiscatalog` | Cubierto (`MedicalDiagnosticService`) |
 
-Todos los servicios están cubiertos. Los tests de `classification` e `InternalService` se integraron en `feat/soft-delete-imagenes` (ADR-013, etapa 3) en lugar de una rama `test/` propia.
+Todos los servicios están cubiertos, método público por método público (las lecturas de `ClassificationDiagnosisService` se completaron en `refactor/limpieza-soft-delete`). Los controladores no tienen tests unitarios salvo `InternalController`; los adaptadores y consultas se verifican al arrancar la app y con pruebas en vivo. Los tests de `classification` e `InternalService` se integraron en `feat/soft-delete-imagenes` (ADR-013, etapa 3) en lugar de una rama `test/` propia.
 
 ## Alternativas consideradas
 - **Tests de integración con H2 o Testcontainers.** Prueban también los adaptadores y las consultas, pero requieren dependencias nuevas. Quedan pendientes de aprobación.

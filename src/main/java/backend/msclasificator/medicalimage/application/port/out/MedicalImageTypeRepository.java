@@ -7,7 +7,8 @@ import backend.msclasificator.shared.application.PageResult;
 import java.util.List;
 import java.util.Optional;
 
-// Soft delete (ADR-013): todas las lecturas devuelven solo tipos activos, salvo los métodos "IncludingRetired"
+// Soft delete (ADR-013): todas las lecturas devuelven solo tipos activos, salvo los métodos "IncludingRetired".
+// Sin borrado físico: la entidad se retira con retire() + save().
 public interface MedicalImageTypeRepository {
 
     PageResult<MedicalImageType> findAll(PageQuery query);
@@ -37,6 +38,4 @@ public interface MedicalImageTypeRepository {
     long count();
 
     MedicalImageType save(MedicalImageType medicalImageType);
-
-    void delete(MedicalImageType medicalImageType);
 }

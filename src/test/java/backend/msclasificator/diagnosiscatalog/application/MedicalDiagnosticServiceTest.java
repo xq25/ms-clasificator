@@ -380,7 +380,6 @@ class MedicalDiagnosticServiceTest {
             assertThat(infarto.getActive()).isFalse();
             assertThat(infarto.getDeletedAt()).isNotNull();
             verify(medicalDiagnosticRepository).save(infarto);
-            verify(medicalDiagnosticRepository, never()).delete(any());
         }
 
         @Test

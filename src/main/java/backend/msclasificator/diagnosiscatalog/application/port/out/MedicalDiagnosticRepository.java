@@ -7,7 +7,8 @@ import backend.msclasificator.shared.application.PageResult;
 import java.util.List;
 import java.util.Optional;
 
-// Soft delete (ADR-013): todas las lecturas devuelven solo diagnósticos activos, salvo los métodos "IncludingRetired"
+// Soft delete (ADR-013): todas las lecturas devuelven solo diagnósticos activos, salvo los métodos "IncludingRetired".
+// Sin borrado físico: la entidad se retira con retire() + save().
 public interface MedicalDiagnosticRepository {
 
     PageResult<MedicalDiagnostic> findAll(PageQuery query);
@@ -36,6 +37,4 @@ public interface MedicalDiagnosticRepository {
     long count();
 
     MedicalDiagnostic save(MedicalDiagnostic medicalDiagnostic);
-
-    void delete(MedicalDiagnostic medicalDiagnostic);
 }

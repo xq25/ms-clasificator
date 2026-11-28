@@ -7,7 +7,8 @@ import backend.msclasificator.shared.application.PageResult;
 import java.util.List;
 import java.util.Optional;
 
-// Soft delete (ADR-013): todas las lecturas devuelven solo imágenes activas, salvo los métodos "IncludingRetired"
+// Soft delete (ADR-013): todas las lecturas devuelven solo imágenes activas, salvo los métodos "IncludingRetired".
+// Sin borrado físico: la entidad se retira con retire() + save().
 public interface MedicalImageRepository {
 
     PageResult<MedicalImage> findAll(PageQuery query);
@@ -27,14 +28,10 @@ public interface MedicalImageRepository {
     // Cola del doctor: imágenes activas del tipo indicado que aún no ha clasificado
     List<MedicalImage> findUndiagnosedImagesByDoctorAndMedicalImageType(Integer doctorId, Integer medicalImageTypeId);
 
-    boolean existsByMedicalImageTypeId(Integer medicalImageTypeId);
-
     // Pone clinical_record = null en todas las imágenes de las historias clínicas del paciente
     void detachImagesByPatientId(Integer patientId);
 
     long count();
 
     MedicalImage save(MedicalImage medicalImage);
-
-    void delete(MedicalImage medicalImage);
 }

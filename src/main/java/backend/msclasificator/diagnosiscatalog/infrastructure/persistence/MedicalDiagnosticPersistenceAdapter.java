@@ -73,9 +73,4 @@ class MedicalDiagnosticPersistenceAdapter implements MedicalDiagnosticRepository
     public MedicalDiagnostic save(MedicalDiagnostic medicalDiagnostic) {
         return jpa.save(medicalDiagnostic);
     }
-
-    @Override
-    public void delete(MedicalDiagnostic medicalDiagnostic) {
-        jpa.delete(medicalDiagnostic);
-    }
 }

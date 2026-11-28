@@ -43,8 +43,6 @@ public interface MedicalImageJpaRepository extends JpaRepository<MedicalImage, I
     """)
     List<MedicalImage> findUndiagnosedImagesByDoctorAndMedicalImageType(@Param("doctorId") Integer doctorId, @Param("medicalImageTypeId") Integer medicalImageTypeId);
 
-    boolean existsByMedicalImageTypeId(Integer medicalImageTypeId);
-
 
     /**
      * Desvincular en bloque todas las imágenes médicas asociadas a los ClinicalRecord
