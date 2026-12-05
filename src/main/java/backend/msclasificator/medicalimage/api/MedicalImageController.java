@@ -8,6 +8,12 @@ import backend.msclasificator.shared.api.ApiResponse;
 import backend.msclasificator.shared.api.PagedResponse;
 import backend.msclasificator.medicalimage.application.MedicalImageService;
 import backend.msclasificator.medicalimage.application.port.out.ImageFile;
+import backend.msclasificator.medicalimage.application.port.out.StoredImage;
+import backend.msclasificator.medicalimage.api.dto.MedicalImageUrlDTO;
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -105,6 +111,38 @@ public class MedicalImageController {
         ApiResponse<PagedResponse<MedicalImageSummaryDTO>> response =
                 medicalImageService.findByClinicalRecord(clinicalRecordId, pageRequest);
         return response.isSuccess() ? ResponseEntity.ok(response) : ResponseEntity.badRequest().body(response);
+    }
+
+    // Contenido de la imagen a través de la API (ADR-014): sin caché, para mostrar en línea
+    @GetMapping("{id}/content")
+    public ResponseEntity<InputStreamResource> content(@PathVariable Integer id) {
+        StoredImage image = medicalImageService.openContent(id);
+        MediaType type = image.contentType() != null ? MediaType.parseMediaType(image.contentType()) : MediaType.APPLICATION_OCTET_STREAM;
+        return ResponseEntity.ok()
+                .contentType(type)
+                .contentLength(image.size())
+                .cacheControl(CacheControl.noStore().cachePrivate())
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline().build().toString())
+                .header("X-Content-Type-Options", "nosniff")
+                .body(new InputStreamResource(image.content()));
+    }
+
+    // URL firmada de 60 s, solo para casos que necesitan acceso directo (ADR-014)
+    @GetMapping("{id}/url")
+    public ResponseEntity<ApiResponse<MedicalImageUrlDTO>> temporaryUrl(@PathVariable Integer id) {
+        ApiResponse<MedicalImageUrlDTO> response = medicalImageService.temporaryUrl(id);
+        return response.isSuccess()
+                ? ResponseEntity.ok(response)
+                : ResponseEntity.badRequest().body(response);
+    }
+
+    // Tamaño de la cola del doctor, sin descargarla (ADR-014)
+    @GetMapping("undianosed/doctor/{doctorId}/image-type/{medicalImageTypeId}/count")
+    public ResponseEntity<ApiResponse<Long>> countUndiagnosedByDoctorAndImageType(@PathVariable Integer doctorId, @PathVariable Integer medicalImageTypeId) {
+        ApiResponse<Long> response = medicalImageService.countUndiagnosedByDoctorAndMedicalImageType(doctorId, medicalImageTypeId);
+        return response.isSuccess()
+                ? ResponseEntity.ok(response)
+                : ResponseEntity.badRequest().body(response);
     }
 
     @GetMapping("undianosed/doctor/{doctorId}/image-type/{medicalImageTypeId}")

@@ -55,6 +55,11 @@ class MedicalImagePersistenceAdapter implements MedicalImageRepository {
     }
 
     @Override
+    public long countUndiagnosedImagesByDoctorAndMedicalImageType(Integer doctorId, Integer medicalImageTypeId) {
+        return jpa.countUndiagnosedImagesByDoctorAndMedicalImageType(doctorId, medicalImageTypeId);
+    }
+
+    @Override
     public void detachImagesByPatientId(Integer patientId) {
         jpa.detachImagesByPatientId(patientId);
     }

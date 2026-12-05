@@ -59,7 +59,7 @@ SAMPLES = {
     'sex': 'F', 'chiefComplaint': 'Dolor torácico', 'description': '72', 'codeArea': 'CARDIO',
     'diagnosticCode': 'I21', 'diagnosticName': 'Infarto agudo de miocardio', 'numValue': 1,
     'type': 'INTEGER', 'unit': 'BPM', 'imageKey': 'diagnostics/3f8a1b2c-4d5e-6f7a-8b9c-0d1e2f3a4b5c.png',
-    'imageUrl': 'http://localhost/api/minio/medical-images/diagnostics/3f8a1b2c-4d5e-6f7a-8b9c-0d1e2f3a4b5c.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=604800&X-Amz-Signature=...',
+    'imageUrl': None,  # obsoleto (ADR-014): siempre null; la imagen se pide a /{id}/content
     'provider': 'minio', 'contentType': 'image/png', 'fileSize': 48213, 'doctorsCount': 3, 'active': True,
     'medicalImageTypeName': 'Electrocardiograma', 'medicalImageTypeActive': True, 'folder': 'diagnostics',
 }
@@ -123,6 +123,8 @@ def response_example(ret, message, status=200):
         payload = None
     elif inner == 'Long':
         payload = 13
+    elif inner == 'MedicalImageUrlDTO':
+        payload = {'url': 'http://localhost/api/minio/medical-images/diagnostics/3f8a1b2c-4d5e-6f7a-8b9c-0d1e2f3a4b5c.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=60&X-Amz-Signature=...', 'expiresInSeconds': 60}
     elif inner.startswith('PagedResponse<'):
         it = inner[len('PagedResponse<'):-1]
         payload = {'content': [build(it)], 'page': 0, 'size': 10, 'totalElements': 1, 'totalPages': 1, 'last': True}
@@ -161,7 +163,21 @@ def service_messages(ep):
         return [], []
     errs = [clean_msg(e) for e in info['errors'] if e not in ('{Message}', '{message}')]
     succ = [clean_msg(s) for s in info['success']]
+    # el extractor asigna los mensajes de un helper privado al método público anterior
+    for e in HELPER_ERRORS.get((cls, mname), []):
+        if e not in errs:
+            errs.append(e)
+    errs = [e for e in errs if e not in NOT_ERRORS.get((cls, mname), [])]
     return errs, succ
+
+
+HELPER_ERRORS = {
+    ('MedicalImageService', 'openContent'): ['Imagen médica no encontrada con ID: {id}'],
+    ('MedicalImageService', 'temporaryUrl'): ['Imagen médica no encontrada con ID: {id}'],
+}
+NOT_ERRORS = {
+    ('MedicalImageService', 'countUndiagnosedByDoctorAndMedicalImageType'): ['Imagen médica no encontrada con ID: {id}'],
+}
 
 # ------------------------------------------------------------------ metadatos
 FEATURES = [
@@ -203,6 +219,8 @@ SPECIFIC = {
     'uploadImage': 'Subir una imagen (multipart)', 'findByMedicalImageType': 'Imágenes de un tipo',
     'findByClinicalRecord': 'Imágenes de una historia clínica',
     'findUndiagnosedByDoctorAndMedicalImageType': 'Cola del doctor: imágenes de un tipo que aún no clasificó',
+    'openContent': 'Contenido de la imagen (bytes)', 'temporaryUrl': 'URL temporal firmada (60 s)',
+    'countUndiagnosedByDoctorAndMedicalImageType': 'Cola del doctor: cuántas imágenes de un tipo le faltan',
     'assignEvaluationArea': 'Asignar área de evaluación', 'removeEvaluationArea': 'Quitar área de evaluación',
     'existRelation': '¿El usuario es doctor o paciente?', 'existRelationWithDoctor': '¿El usuario es doctor?',
     'existRelationWithPatient': '¿El usuario es paciente?', 'existsDoctorInArea': '¿El doctor pertenece al área?',
@@ -210,7 +228,10 @@ SPECIFIC = {
 NOTES = {
     ('MedicalImageController', 'uploadImage'): 'Formato `multipart/form-data`. Tipos permitidos: `image/jpeg`, `image/png`, `image/webp`, `image/tiff`, `application/dicom`; tamaño máximo 10 MB. El tipo de imagen debe estar activo.',
     ('MedicalImageController', 'delete'): 'Soft delete (ADR-013): la imagen se **retira** aunque tenga clasificaciones; su archivo se conserva y sus clasificaciones quedan congeladas. Sale de la cola y de los listados.',
-    ('MedicalImageController', 'findById'): 'Devuelve también imágenes retiradas (`active: false`). `imageUrl` es una URL pre-firmada válida por 7 días; no se guarda.',
+    ('MedicalImageController', 'findById'): 'Devuelve también imágenes retiradas (`active: false`). `imageUrl` es obsoleto y llega `null` (ADR-014): la imagen se pide a `GET /api/medical-images/{id}/content`.',
+    ('MedicalImageController', 'openContent'): 'Responde los **bytes** de la imagen (no JSON), con su `Content-Type` y las cabeceras `Cache-Control: no-store, private`, `Content-Disposition: inline` y `X-Content-Type-Options: nosniff`. Pídala con el token (p. ej. `HttpClient` con `responseType: \'blob\'`) y muéstrela con un `blob:`; un `<img src>` directo no envía el token. Sirve también imágenes retiradas. Los errores sí son JSON (`ApiResponse`). Si el almacenamiento falla responde 503.',
+    ('MedicalImageController', 'temporaryUrl'): 'Opcional, para casos que necesiten una URL directa (p. ej. un visor externo). La URL deja de servir a los 60 segundos y no se guarda. Prefiera `/content`. Si el almacenamiento falla responde 503.',
+    ('MedicalImageController', 'countUndiagnosedByDoctorAndMedicalImageType'): 'Mismo criterio que la cola, pero devuelve solo el número (para contadores del menú y del panel), sin URLs ni imágenes.',
     ('MedicalImageController', 'findUndiagnosedByDoctorAndMedicalImageType'): 'Solo imágenes activas del tipo que el doctor no ha clasificado. Es la cola del "Tinder médico".',
     ('MedicalImageTypeController', 'delete'): 'Soft delete: retira el tipo (pierde su área). Se rechaza si tiene un dataset activo.',
     ('MedicalImageTypeController', 'findById'): 'Devuelve también tipos retirados (`active: false`).',
@@ -421,6 +442,8 @@ def render_endpoint(ep):
     out.append(f"**Respuesta exitosa — `{status}`:**\n")
     if ep['ret'] == 'boolean':
         out.append('```json\ntrue\n```\n')
+    elif ep['ret'] == 'InputStreamResource':
+        out.append('```http\nHTTP/1.1 200\nContent-Type: image/png\nContent-Length: 48213\nCache-Control: no-store, private\nContent-Disposition: inline\nX-Content-Type-Options: nosniff\n\n<bytes de la imagen>\n```\n')
     elif ex is not None:
         out.append('```json\n' + pretty(ex) + '\n```\n')
     if len(succ) > 1:
@@ -443,6 +466,8 @@ def render_endpoint(ep):
     if ep['path'].startswith('/api/patients') or ep['path'].startswith('/api/doctors'):
         if mname in ('create', 'findById', 'findByUserId', 'findByDocument', 'findByCode'):
             out.append('**`503`:** ms-security no responde o responde incompleto (mensaje propio del servicio de identidad).\n')
+    if mname in ('openContent', 'temporaryUrl', 'uploadImage'):
+        out.append('**`503`:** el almacenamiento de imágenes (MinIO/S3) no responde.\n')
     if not public:
         out.append('**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.\n')
     out.append('---\n')
@@ -538,7 +563,13 @@ for slug, title, ctrls in FEATURES:
             errs, succ = service_messages(ep)
             status = success_status(ep)
             ok = 'true' if ep['ret'] == 'boolean' else response_example(ep['ret'], succ[0] if succ else 'OK', status)
-            responses = [pm_response('Éxito', req, status, ok)]
+            if ep['ret'] == 'InputStreamResource':
+                responses = [{'name': 'Éxito (bytes de la imagen)', 'status': 'OK', 'code': 200, '_postman_previewlanguage': 'text',
+                              'header': [{'key': 'Content-Type', 'value': 'image/png'}, {'key': 'Cache-Control', 'value': 'no-store, private'},
+                                         {'key': 'Content-Disposition', 'value': 'inline'}, {'key': 'X-Content-Type-Options', 'value': 'nosniff'}],
+                              'body': '<bytes de la imagen>'}]
+            else:
+                responses = [pm_response('Éxito', req, status, ok)]
             if errs:
                 responses.append(pm_response('Error de negocio', req, 400, error_example(errs[0])))
             item = {'name': f"{summary(ep)} — {ep['verb']} {ep['path']}", 'request': req, 'response': responses}

@@ -7,7 +7,6 @@ import backend.msclasificator.clinicalrecord.api.mapper.ClinicalRecordMapper;
 import backend.msclasificator.shared.mapping.Mapper;
 import backend.msclasificator.medicalimage.api.mapper.MedicalImageTypeMapper;
 import backend.msclasificator.medicalimage.domain.MedicalImage;
-import backend.msclasificator.medicalimage.application.port.out.ImageStorage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,7 +23,6 @@ public class MedicalImageMapper implements Mapper<MedicalImage, MedicalImageCrea
     @Autowired
     private ClinicalRecordMapper clinicalRecordMapper;
 
-    private final ImageStorage imageStorage;
 
     @Override
     public MedicalImage toEntity(MedicalImageCreateDTO dto) {
@@ -52,9 +50,8 @@ public class MedicalImageMapper implements Mapper<MedicalImage, MedicalImageCrea
 
     /**
      * Construye el DTO completo de respuesta.
-     * Llama al storage service para generar la URL on-demand.
-     * Si la generación de URL falla, devuelve el DTO igualmente con imageUrl = null
-     * para no romper la respuesta entera por un fallo de URL.
+     * imageUrl va siempre en null (ADR-014): la imagen se entrega por GET /api/medical-images/{id}/content
+     * o, para acceso directo, con la URL firmada de 60 s de GET /api/medical-images/{id}/url.
      */
     @Override
     public MedicalImageResponseDTO toResponseDTO(MedicalImage entity) {
@@ -62,17 +59,10 @@ public class MedicalImageMapper implements Mapper<MedicalImage, MedicalImageCrea
             return null;
         }
 
-        String imageUrl = null;
-        try {
-            imageUrl = imageStorage.generatePublicUrl(entity.getImageKey());
-        } catch (Exception e) {
-            log.warn("[MedicalImageMapper] No se pudo generar URL para key={}: {}", entity.getImageKey(), e.getMessage());
-        }
-
         return MedicalImageResponseDTO.builder()
                 .id(entity.getId())
                 .imageKey(entity.getImageKey())
-                .imageUrl(imageUrl)
+                .imageUrl(null) // obsoleto (ADR-014): la imagen se pide a /api/medical-images/{id}/content
                 .provider(entity.getProvider())
                 .contentType(entity.getContentType())
                 .fileSize(entity.getFileSize())

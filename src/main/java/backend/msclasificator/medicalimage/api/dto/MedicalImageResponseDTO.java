@@ -12,9 +12,8 @@ import java.time.LocalDateTime;
 /**
  * DTO de respuesta para MedicalImage.
  * NOTA IMPORTANTE:
- * Incluye el campo `imageUrl` — una URL generada dinámicamente por el storage service.
- * Este DTO se construye en el service, NO desde el mapper directamente,
- * porque necesita llamar a imageStoragePort.generatePublicUrl(imageKey).
+ * `imageUrl` está obsoleto (ADR-014) y siempre va en null: se conserva para no romper el contrato.
+ * La imagen se pide a GET /api/medical-images/{id}/content (o /url, firmada por 60 s).
  * Nunca exponemos el imageKey al cliente si no es necesario.
  * Sí lo exponemos si el cliente necesita hacer operaciones futuras sobre él
  * (ej: el frontend de diagnóstico necesita saber qué imagen está viendo).

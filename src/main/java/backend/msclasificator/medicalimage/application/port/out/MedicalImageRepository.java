@@ -28,6 +28,9 @@ public interface MedicalImageRepository {
     // Cola del doctor: imágenes activas del tipo indicado que aún no ha clasificado
     List<MedicalImage> findUndiagnosedImagesByDoctorAndMedicalImageType(Integer doctorId, Integer medicalImageTypeId);
 
+    // Tamaño de la cola, sin cargar las imágenes (contadores del front, ADR-014)
+    long countUndiagnosedImagesByDoctorAndMedicalImageType(Integer doctorId, Integer medicalImageTypeId);
+
     // Pone clinical_record = null en todas las imágenes de las historias clínicas del paciente
     void detachImagesByPatientId(Integer patientId);
 

@@ -5696,7 +5696,7 @@
                       "value": "application/json"
                     }
                   ],
-                  "body": "{\n  \"success\": true,\n  \"message\": \"Imagen médica subida exitosamente\",\n  \"data\": {\n    \"id\": 1,\n    \"imageKey\": \"diagnostics/3f8a1b2c-4d5e-6f7a-8b9c-0d1e2f3a4b5c.png\",\n    \"imageUrl\": \"http://localhost/api/minio/medical-images/diagnostics/3f8a1b2c-4d5e-6f7a-8b9c-0d1e2f3a4b5c.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=604800&X-Amz-Signature=...\",\n    \"provider\": \"minio\",\n    \"contentType\": \"image/png\",\n    \"medicalImageType\": {\n      \"id\": 1,\n      \"name\": \"Electrocardiograma\",\n      \"active\": true\n    },\n    \"fileSize\": 48213,\n    \"createdAt\": \"2026-11-28T15:01:16.343\",\n    \"active\": true,\n    \"clinicalRecord\": {\n      \"id\": 1,\n      \"chiefComplaint\": \"Dolor torácico\",\n      \"visitDate\": \"2024-03-15T00:00:00.000Z\"\n    }\n  },\n  \"timestamp\": \"2026-11-28T15:01:16.343\"\n}"
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Imagen médica subida exitosamente\",\n  \"data\": {\n    \"id\": 1,\n    \"imageKey\": \"diagnostics/3f8a1b2c-4d5e-6f7a-8b9c-0d1e2f3a4b5c.png\",\n    \"imageUrl\": null,\n    \"provider\": \"minio\",\n    \"contentType\": \"image/png\",\n    \"medicalImageType\": {\n      \"id\": 1,\n      \"name\": \"Electrocardiograma\",\n      \"active\": true\n    },\n    \"fileSize\": 48213,\n    \"createdAt\": \"2026-11-28T15:01:16.343\",\n    \"active\": true,\n    \"clinicalRecord\": {\n      \"id\": 1,\n      \"chiefComplaint\": \"Dolor torácico\",\n      \"visitDate\": \"2024-03-15T00:00:00.000Z\"\n    }\n  },\n  \"timestamp\": \"2026-11-28T15:01:16.343\"\n}"
                 },
                 {
                   "name": "Error de negocio",
@@ -5822,7 +5822,7 @@
                     }
                   ]
                 },
-                "description": "Obtener por ID. Devuelve también imágenes retiradas (`active: false`). `imageUrl` es una URL pre-firmada válida por 7 días; no se guarda."
+                "description": "Obtener por ID. Devuelve también imágenes retiradas (`active: false`). `imageUrl` es obsoleto y llega `null` (ADR-014): la imagen se pide a `GET /api/medical-images/{id}/content`."
               },
               "response": [
                 {
@@ -5836,7 +5836,7 @@
                       "value": "application/json"
                     }
                   ],
-                  "body": "{\n  \"success\": true,\n  \"message\": \"Imagen médica obtenida exitosamente\",\n  \"data\": {\n    \"id\": 1,\n    \"imageKey\": \"diagnostics/3f8a1b2c-4d5e-6f7a-8b9c-0d1e2f3a4b5c.png\",\n    \"imageUrl\": \"http://localhost/api/minio/medical-images/diagnostics/3f8a1b2c-4d5e-6f7a-8b9c-0d1e2f3a4b5c.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=604800&X-Amz-Signature=...\",\n    \"provider\": \"minio\",\n    \"contentType\": \"image/png\",\n    \"medicalImageType\": {\n      \"id\": 1,\n      \"name\": \"Electrocardiograma\",\n      \"active\": true\n    },\n    \"fileSize\": 48213,\n    \"createdAt\": \"2026-11-28T15:01:16.343\",\n    \"active\": true,\n    \"clinicalRecord\": {\n      \"id\": 1,\n      \"chiefComplaint\": \"Dolor torácico\",\n      \"visitDate\": \"2024-03-15T00:00:00.000Z\"\n    }\n  },\n  \"timestamp\": \"2026-11-28T15:01:16.343\"\n}"
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Imagen médica obtenida exitosamente\",\n  \"data\": {\n    \"id\": 1,\n    \"imageKey\": \"diagnostics/3f8a1b2c-4d5e-6f7a-8b9c-0d1e2f3a4b5c.png\",\n    \"imageUrl\": null,\n    \"provider\": \"minio\",\n    \"contentType\": \"image/png\",\n    \"medicalImageType\": {\n      \"id\": 1,\n      \"name\": \"Electrocardiograma\",\n      \"active\": true\n    },\n    \"fileSize\": 48213,\n    \"createdAt\": \"2026-11-28T15:01:16.343\",\n    \"active\": true,\n    \"clinicalRecord\": {\n      \"id\": 1,\n      \"chiefComplaint\": \"Dolor torácico\",\n      \"visitDate\": \"2024-03-15T00:00:00.000Z\"\n    }\n  },\n  \"timestamp\": \"2026-11-28T15:01:16.343\"\n}"
                 },
                 {
                   "name": "Error de negocio",
@@ -5910,7 +5910,7 @@
                       "value": "application/json"
                     }
                   ],
-                  "body": "{\n  \"success\": true,\n  \"message\": \"Imágenes médicas obtenidas exitosamente\",\n  \"data\": {\n    \"content\": [\n      {\n        \"id\": 1,\n        \"imageKey\": \"diagnostics/3f8a1b2c-4d5e-6f7a-8b9c-0d1e2f3a4b5c.png\",\n        \"imageUrl\": \"http://localhost/api/minio/medical-images/diagnostics/3f8a1b2c-4d5e-6f7a-8b9c-0d1e2f3a4b5c.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=604800&X-Amz-Signature=...\",\n        \"provider\": \"minio\",\n        \"contentType\": \"image/png\",\n        \"medicalImageType\": {\n          \"id\": 1,\n          \"name\": \"Electrocardiograma\",\n          \"active\": true\n        },\n        \"fileSize\": 48213,\n        \"createdAt\": \"2026-11-28T15:01:16.343\",\n        \"active\": true,\n        \"clinicalRecord\": {\n          \"id\": 1,\n          \"chiefComplaint\": \"Dolor torácico\",\n          \"visitDate\": \"2024-03-15T00:00:00.000Z\"\n        }\n      }\n    ],\n    \"page\": 0,\n    \"size\": 10,\n    \"totalElements\": 1,\n    \"totalPages\": 1,\n    \"last\": true\n  },\n  \"timestamp\": \"2026-11-28T15:01:16.343\"\n}"
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Imágenes médicas obtenidas exitosamente\",\n  \"data\": {\n    \"content\": [\n      {\n        \"id\": 1,\n        \"imageKey\": \"diagnostics/3f8a1b2c-4d5e-6f7a-8b9c-0d1e2f3a4b5c.png\",\n        \"imageUrl\": null,\n        \"provider\": \"minio\",\n        \"contentType\": \"image/png\",\n        \"medicalImageType\": {\n          \"id\": 1,\n          \"name\": \"Electrocardiograma\",\n          \"active\": true\n        },\n        \"fileSize\": 48213,\n        \"createdAt\": \"2026-11-28T15:01:16.343\",\n        \"active\": true,\n        \"clinicalRecord\": {\n          \"id\": 1,\n          \"chiefComplaint\": \"Dolor torácico\",\n          \"visitDate\": \"2024-03-15T00:00:00.000Z\"\n        }\n      }\n    ],\n    \"page\": 0,\n    \"size\": 10,\n    \"totalElements\": 1,\n    \"totalPages\": 1,\n    \"last\": true\n  },\n  \"timestamp\": \"2026-11-28T15:01:16.343\"\n}"
                 },
                 {
                   "name": "Error de negocio",
@@ -6002,6 +6002,188 @@
               ]
             },
             {
+              "name": "Contenido de la imagen (bytes) — GET /api/medical-images/{id}/content",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/medical-images/:id/content",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "medical-images",
+                    ":id",
+                    "content"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Contenido de la imagen (bytes). Responde los **bytes** de la imagen (no JSON), con su `Content-Type` y las cabeceras `Cache-Control: no-store, private`, `Content-Disposition: inline` y `X-Content-Type-Options: nosniff`. Pídala con el token (p. ej. `HttpClient` con `responseType: 'blob'`) y muéstrela con un `blob:`; un `<img src>` directo no envía el token. Sirve también imágenes retiradas. Los errores sí son JSON (`ApiResponse`). Si el almacenamiento falla responde 503."
+              },
+              "response": [
+                {
+                  "name": "Éxito (bytes de la imagen)",
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "text",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "image/png"
+                    },
+                    {
+                      "key": "Cache-Control",
+                      "value": "no-store, private"
+                    },
+                    {
+                      "key": "Content-Disposition",
+                      "value": "inline"
+                    },
+                    {
+                      "key": "X-Content-Type-Options",
+                      "value": "nosniff"
+                    }
+                  ],
+                  "body": "<bytes de la imagen>"
+                },
+                {
+                  "name": "Error de negocio",
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"success\": false,\n  \"message\": \"Imagen médica no encontrada con ID: {id}\",\n  \"timestamp\": \"2026-11-28T15:01:16.343\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "URL temporal firmada (60 s) — GET /api/medical-images/{id}/url",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/medical-images/:id/url",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "medical-images",
+                    ":id",
+                    "url"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "URL temporal firmada (60 s). Opcional, para casos que necesiten una URL directa (p. ej. un visor externo). La URL deja de servir a los 60 segundos y no se guarda. Prefiera `/content`. Si el almacenamiento falla responde 503."
+              },
+              "response": [
+                {
+                  "name": "Éxito",
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"URL temporal generada exitosamente\",\n  \"data\": {\n    \"url\": \"http://localhost/api/minio/medical-images/diagnostics/3f8a1b2c-4d5e-6f7a-8b9c-0d1e2f3a4b5c.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=60&X-Amz-Signature=...\",\n    \"expiresInSeconds\": 60\n  },\n  \"timestamp\": \"2026-11-28T15:01:16.343\"\n}"
+                },
+                {
+                  "name": "Error de negocio",
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"success\": false,\n  \"message\": \"Imagen médica no encontrada con ID: {id}\",\n  \"timestamp\": \"2026-11-28T15:01:16.343\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Cola del doctor: cuántas imágenes de un tipo le faltan — GET /api/medical-images/undianosed/doctor/{doctorId}/image-type/{medicalImageTypeId}/count",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/medical-images/undianosed/doctor/:doctorId/image-type/:medicalImageTypeId/count",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "medical-images",
+                    "undianosed",
+                    "doctor",
+                    ":doctorId",
+                    "image-type",
+                    ":medicalImageTypeId",
+                    "count"
+                  ],
+                  "variable": [
+                    {
+                      "key": "doctorId",
+                      "value": "1"
+                    },
+                    {
+                      "key": "medicalImageTypeId",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Cola del doctor: cuántas imágenes de un tipo le faltan. Mismo criterio que la cola, pero devuelve solo el número (para contadores del menú y del panel), sin URLs ni imágenes."
+              },
+              "response": [
+                {
+                  "name": "Éxito",
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Imágenes médicas pendientes de clasificar\",\n  \"data\": 13,\n  \"timestamp\": \"2026-11-28T15:01:16.343\"\n}"
+                },
+                {
+                  "name": "Error de negocio",
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"success\": false,\n  \"message\": \"No se encontró el tipo de imagen médica con ID: {medicalImageTypeId}\",\n  \"timestamp\": \"2026-11-28T15:01:16.343\"\n}"
+                }
+              ]
+            },
+            {
               "name": "Cola del doctor: imágenes de un tipo que aún no clasificó — GET /api/medical-images/undianosed/doctor/{doctorId}/image-type/{medicalImageTypeId}",
               "request": {
                 "method": "GET",
@@ -6045,7 +6227,7 @@
                       "value": "application/json"
                     }
                   ],
-                  "body": "{\n  \"success\": true,\n  \"message\": \"Imágenes médicas no diagnosticadas obtenidas exitosamente\",\n  \"data\": [\n    {\n      \"id\": 1,\n      \"imageKey\": \"diagnostics/3f8a1b2c-4d5e-6f7a-8b9c-0d1e2f3a4b5c.png\",\n      \"imageUrl\": \"http://localhost/api/minio/medical-images/diagnostics/3f8a1b2c-4d5e-6f7a-8b9c-0d1e2f3a4b5c.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=604800&X-Amz-Signature=...\",\n      \"provider\": \"minio\",\n      \"contentType\": \"image/png\",\n      \"medicalImageType\": {\n        \"id\": 1,\n        \"name\": \"Electrocardiograma\",\n        \"active\": true\n      },\n      \"fileSize\": 48213,\n      \"createdAt\": \"2026-11-28T15:01:16.343\",\n      \"active\": true,\n      \"clinicalRecord\": {\n        \"id\": 1,\n        \"chiefComplaint\": \"Dolor torácico\",\n        \"visitDate\": \"2024-03-15T00:00:00.000Z\"\n      }\n    }\n  ],\n  \"timestamp\": \"2026-11-28T15:01:16.343\"\n}"
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Imágenes médicas no diagnosticadas obtenidas exitosamente\",\n  \"data\": [\n    {\n      \"id\": 1,\n      \"imageKey\": \"diagnostics/3f8a1b2c-4d5e-6f7a-8b9c-0d1e2f3a4b5c.png\",\n      \"imageUrl\": null,\n      \"provider\": \"minio\",\n      \"contentType\": \"image/png\",\n      \"medicalImageType\": {\n        \"id\": 1,\n        \"name\": \"Electrocardiograma\",\n        \"active\": true\n      },\n      \"fileSize\": 48213,\n      \"createdAt\": \"2026-11-28T15:01:16.343\",\n      \"active\": true,\n      \"clinicalRecord\": {\n        \"id\": 1,\n        \"chiefComplaint\": \"Dolor torácico\",\n        \"visitDate\": \"2024-03-15T00:00:00.000Z\"\n      }\n    }\n  ],\n  \"timestamp\": \"2026-11-28T15:01:16.343\"\n}"
                 },
                 {
                   "name": "Error de negocio",

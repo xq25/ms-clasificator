@@ -168,8 +168,13 @@ El resto (pacientes, doctores, áreas, historias clínicas y sus datos, datos pr
   - `clinicalRecordId`: opcional.
 
   Tipos permitidos: `image/jpeg`, `image/png`, `image/webp`, `image/tiff`, `application/dicom`. Tamaño máximo: 10 MB.
-- **`imageUrl`:** es una URL pre-firmada de MinIO válida por 7 días; no se guarda. Pídala de nuevo (`GET /api/medical-images/{id}`) cuando la necesite.
-- **Listados:** devuelven el resumen, sin URL. El detalle por id trae la URL.
+- **Mostrar una imagen (ADR-014):** `GET /api/medical-images/{id}/content` responde los **bytes** con su `Content-Type`, sin URL y sin caché (`Cache-Control: no-store, private`).
+  - Un `<img src>` directo no envía el token: pida el contenido con `HttpClient` (`responseType: 'blob'`), cree un `blob:` con `URL.createObjectURL` y libérelo con `URL.revokeObjectURL` al cambiar de imagen o salir de la pantalla.
+  - Los errores sí llegan en JSON (`ApiResponse`): `400` si no existe, `503` si el almacenamiento falla.
+- **`imageUrl`:** obsoleto, siempre `null`. Se mantiene en el detalle y en la cola para no romper el contrato; no lo use.
+- **URL directa (opcional):** `GET /api/medical-images/{id}/url` da una URL firmada que deja de servir a los **60 segundos**. Solo para casos que necesiten una URL (p. ej. un visor externo).
+- **Contadores de la cola:** `GET /api/medical-images/undianosed/doctor/{doctorId}/image-type/{medicalImageTypeId}/count` devuelve solo el número (`data: 7`), sin descargar la cola.
+- **Listados:** devuelven el resumen, sin URL.
 
 ## 9. Valores enumerados
 

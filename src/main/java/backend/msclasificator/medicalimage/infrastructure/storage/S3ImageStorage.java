@@ -5,6 +5,8 @@ package backend.msclasificator.medicalimage.infrastructure.storage;
 //import backend.msclasificator.medicalimage.application.exception.ImageStorageException;
 //import backend.msclasificator.medicalimage.application.port.out.ImageFile;
 //import backend.msclasificator.medicalimage.application.port.out.ImageStorage;
+//import backend.msclasificator.medicalimage.application.port.out.StoredImage;
+//import software.amazon.awssdk.core.ResponseInputStream;
 //import lombok.extern.slf4j.Slf4j;
 //import software.amazon.awssdk.core.sync.RequestBody;
 //import software.amazon.awssdk.services.s3.S3Client;
@@ -65,19 +67,27 @@ package backend.msclasificator.medicalimage.infrastructure.storage;
 //    }
 //
 //    @Override
-//    public String generatePublicUrl(String imageKey) {
-//        if (isPublicBucket) {
-//            return publicBaseUrl + "/" + imageKey;
+//    public StoredImage open(String imageKey) {
+//        try {
+//            ResponseInputStream<GetObjectResponse> object = s3Client.getObject(
+//                    GetObjectRequest.builder().bucket(bucketName).key(imageKey).build());
+//            GetObjectResponse meta = object.response();
+//            return new StoredImage(object, meta.contentType(), meta.contentLength());
+//        } catch (S3Exception e) {
+//            throw new ImageStorageException("No se pudo leer la imagen: " + imageKey, PROVIDER, e);
 //        }
+//    }
 //
+//    @Override
+//    public String presignedUrl(String imageKey, Duration ttl) {
 //        try {
 //            GetObjectPresignRequest presignRequest = GetObjectPresignRequest.builder()
-//                    .signatureDuration(Duration.ofHours(presignedUrlExpiryHours))
+//                    .signatureDuration(ttl)
 //                    .getObjectRequest(r -> r.bucket(bucketName).key(imageKey))
 //                    .build();
 //
 //            PresignedGetObjectRequest presigned = s3Presigner.presignGetObject(presignRequest);
-//            log.debug("[S3] Pre-signed URL generada para key={}, expiry={}h", imageKey, presignedUrlExpiryHours);
+//            log.debug("[S3] URL firmada generada para key={} ({} s)", imageKey, ttl.getSeconds());
 //            return presigned.url().toString();
 //
 //        } catch (Exception e) {

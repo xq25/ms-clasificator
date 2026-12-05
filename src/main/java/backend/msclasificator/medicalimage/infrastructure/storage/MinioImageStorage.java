@@ -3,10 +3,12 @@ package backend.msclasificator.medicalimage.infrastructure.storage;
 import backend.msclasificator.medicalimage.application.exception.ImageStorageException;
 import backend.msclasificator.medicalimage.application.port.out.ImageFile;
 import backend.msclasificator.medicalimage.application.port.out.ImageStorage;
+import backend.msclasificator.medicalimage.application.port.out.StoredImage;
 import io.minio.*;
 import io.minio.http.Method;
 import lombok.extern.slf4j.Slf4j;
 
+import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 
 // Adaptador MinIO del puerto ImageStorage (ADR-012). Lo crea StorageConfig.
@@ -51,14 +53,30 @@ class MinioImageStorage implements ImageStorage {
     }
 
     @Override
-    public String generatePublicUrl(String imageKey) {
+    public StoredImage open(String imageKey) {
+        try {
+            StatObjectResponse stat = minioClient.statObject(
+                    StatObjectArgs.builder().bucket(bucketName).object(imageKey).build());
+            GetObjectResponse content = minioClient.getObject(
+                    GetObjectArgs.builder().bucket(bucketName).object(imageKey).build());
+            log.debug("[MinIO] Imagen abierta: key={}, size={}", imageKey, stat.size());
+            return new StoredImage(content, stat.contentType(), stat.size());
+
+        } catch (Exception e) {
+            log.error("[MinIO] Error leyendo imagen: {}", e.getMessage());
+            throw new ImageStorageException("No se pudo leer la imagen: " + imageKey, PROVIDER, e);
+        }
+    }
+
+    @Override
+    public String presignedUrl(String imageKey, Duration ttl) {
         try {
             String url = minioClient.getPresignedObjectUrl(
                     GetPresignedObjectUrlArgs.builder()
                             .method(Method.GET)
                             .bucket(bucketName)
                             .object(imageKey)
-                            .expiry(7, TimeUnit.DAYS)
+                            .expiry((int) ttl.getSeconds(), TimeUnit.SECONDS)
                             .build()
             );
             // Replace internal Docker endpoint with the public one (nginx proxy).
@@ -66,7 +84,7 @@ class MinioImageStorage implements ImageStorage {
             java.net.URI uri = java.net.URI.create(url);
             String internalBase = uri.getScheme() + "://" + uri.getAuthority();
             url = url.replace(internalBase, publicEndpoint);
-            log.debug("[MinIO] URL generada para key={}", imageKey);
+            log.debug("[MinIO] URL firmada generada para key={} ({} s)", imageKey, ttl.getSeconds());
             return url;
 
         } catch (Exception e) {

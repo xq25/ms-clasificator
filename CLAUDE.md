@@ -52,7 +52,7 @@ Cada entidad sigue el patrón: `Model`, `CreateDTO`, `UpdateDTO`, `ResponseDTO`,
 
 ### Imágenes médicas
 - **MedicalImageType** — tipo de imagen (Electrocardiograma, Rx de tórax, etc.), asociado opcionalmente a un **EvaluationArea**. Soft delete (ADR-013): al retirarse pierde el área y no admite imágenes ni datasets nuevos; nombre único solo entre activos.
-- **MedicalImage** — imagen almacenada. Campos clave: `imageKey` (clave en storage), `provider` (minio/s3/r2), `contentType`, `fileSize`. **NO guarda URL** (se genera on-demand). Puede o no estar ligada a un **ClinicalRecord**. Soft delete (ADR-013): retirada sale de la cola y de los listados, conserva su archivo y sus clasificaciones quedan congeladas.
+- **MedicalImage** — imagen almacenada. Campos clave: `imageKey` (clave en storage), `provider` (minio/s3/r2), `contentType`, `fileSize`. **NO guarda URL**. Entrega protegida (ADR-014): los bytes salen por `GET /api/medical-images/{id}/content` (`ImageStorage.open`); `/url` da una URL firmada de 60 s; `imageUrl` es obsoleto (siempre `null`). Puede o no estar ligada a un **ClinicalRecord**. Soft delete (ADR-013): retirada sale de la cola y de los listados, conserva su archivo y sus clasificaciones quedan congeladas.
 
 ### Clasificación por doctores ("Tinder médico", ADR-010)
 - **ImageClassification** — el doctor **desliza** una imagen hacia una **DatasetCategory** del dataset de su tipo (Doctor + MedicalImage único por par, + `datasetCategory`). Un deslizamiento = un `POST` atómico. Los diagnósticos CIE-10 son la **definición de la categoría vigente al deslizar** (ADR-011); la clase es su `numValue`.
@@ -128,6 +128,7 @@ src/main/java/backend/msclasificator/
 ```
 Regla de dependencia: `api → application → domain`; `infrastructure` implementa puertos de `application`.
 Estado: fase 1 completada (paquetes y nombres). Fase 2 completada: todos los features usan puertos de persistencia; ninguna capa `application` importa `infrastructure` ni Spring Data (ADR-007). Fase 3 completada (ADR-012): `PageRequestDTO.toPageable()` eliminado; puerto `IdentityProvider` hacia ms-security (adaptador `identity/infrastructure/http/MsSecurityIdentityProvider`); puerto `ImageStorage` con `ImageFile` (`MultipartFile` solo en `api`; la validación de tipo y tamaño vive en `MedicalImageService`). Ninguna capa `application` importa Spring Web ni Spring Data.
+ADR-014 (pertenencia de datos e imágenes protegidas) va por fases: fase 3 (`/content`, `/url`, `/count`) hecha; fase 2 (`AccessPolicy` por actor) y fase 1 (`Actor` vía `authorize` de ms-security) pendientes.
 
 ---
 

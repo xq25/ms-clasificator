@@ -19,6 +19,7 @@ Registro de las decisiones de arquitectura del proyecto. Cada decisión vive en 
 | [011](ADR-011-soft-delete-y-esquema-versionado.md) | Soft delete de datasets y esquema de BD versionado | Aceptado | Persistencia / Infraestructura |
 | [012](ADR-012-puertos-hacia-servicios-externos.md) | Puertos hacia servicios externos (identidad y almacenamiento) | Aceptado | Arquitectura |
 | [013](ADR-013-soft-delete-de-catalogos-de-clasificacion.md) | Soft delete de las entidades esenciales de la clasificación | Aceptado | Persistencia / Dominio |
+| [014](ADR-014-pertenencia-de-datos-y-entrega-protegida-de-imagenes.md) | Pertenencia de los datos clínicos y entrega protegida de imágenes | Aceptado (por fases) | Seguridad / Arquitectura |
 
 ## Plantilla
 
