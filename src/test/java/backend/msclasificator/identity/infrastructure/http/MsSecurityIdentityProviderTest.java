@@ -1,6 +1,7 @@
 package backend.msclasificator.identity.infrastructure.http;
 
 import backend.msclasificator.identity.application.exception.SecurityServiceException;
+import backend.msclasificator.identity.domain.Authorization;
 import backend.msclasificator.identity.domain.UserInfo;
 import backend.msclasificator.shared.api.ApiResponse;
 import org.junit.jupiter.api.DisplayName;
@@ -201,6 +202,63 @@ class MsSecurityIdentityProviderTest {
             assertThatThrownBy(() -> provider.assignDefaultRole("u1", "patient"))
                     .isInstanceOf(SecurityServiceException.class)
                     .hasMessage("No se pudo asignar el rol 'patient' en ms-security");
+        }
+    }
+
+    @Nested
+    @DisplayName("authorize (ADR-014)")
+    class Authorize {
+
+        private void respuesta(ApiResponse<?> body) {
+            when(restTemplate.exchange(contains("/api/public/security/authorize"), eq(HttpMethod.POST), any(HttpEntity.class), eq(ApiResponse.class)))
+                    .thenReturn(ResponseEntity.ok((ApiResponse) body));
+        }
+
+        @Test
+        @DisplayName("permitido: userId y roles")
+        void permitido() {
+            respuesta(ApiResponse.success(java.util.Map.of("allowed", true, "userId", "u1", "roles", java.util.List.of("admin", "Doctor")), "Permiso concedido"));
+
+            Authorization a = provider.authorize("Bearer t", "/api/patients/1", "GET");
+
+            assertThat(a.allowed()).isTrue();
+            assertThat(a.userId()).isEqualTo("u1");
+            assertThat(a.roles()).containsExactlyInAnyOrder("admin", "Doctor");
+        }
+
+        @Test
+        @DisplayName("token inválido: userId null")
+        void tokenInvalido() {
+            java.util.Map<String, Object> data = new java.util.HashMap<>();
+            data.put("allowed", false);
+            data.put("userId", null);
+            data.put("roles", java.util.List.of());
+            respuesta(ApiResponse.success(data, "Token inválido o usuario no encontrado"));
+
+            Authorization a = provider.authorize("Bearer x", "/api/patients/1", "GET");
+
+            assertThat(a.allowed()).isFalse();
+            assertThat(a.validToken()).isFalse();
+        }
+
+        @Test
+        @DisplayName("respuesta sin data.allowed: SecurityServiceException (no se confunde con denegado)")
+        void respuestaIlegible() {
+            respuesta(ApiResponse.success(true, "Permiso concedido"));
+
+            assertThatThrownBy(() -> provider.authorize("Bearer t", "/api/x", "GET"))
+                    .isInstanceOf(SecurityServiceException.class);
+        }
+
+        @Test
+        @DisplayName("ms-security caído: SecurityServiceException")
+        void caido() {
+            when(restTemplate.exchange(contains("/api/public/security/authorize"), eq(HttpMethod.POST), any(HttpEntity.class), eq(ApiResponse.class)))
+                    .thenThrow(new ResourceAccessException("Connection refused"));
+
+            assertThatThrownBy(() -> provider.authorize("Bearer t", "/api/x", "GET"))
+                    .isInstanceOf(SecurityServiceException.class)
+                    .hasMessage("No se pudo validar el permiso en ms-security");
         }
     }
 }

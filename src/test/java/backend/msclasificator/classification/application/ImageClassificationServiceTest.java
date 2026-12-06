@@ -39,6 +39,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import backend.msclasificator.identity.application.AccessPolicy;
+import backend.msclasificator.identity.domain.Actor;
+import org.mockito.Spy;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -60,6 +63,9 @@ class ImageClassificationServiceTest {
     @Mock private CategoryDiagnosticRepository categoryDiagnosticRepository;
     @Mock private MedicalDiagnosticMapper medicalDiagnosticMapper;
 
+    // ADR-014: actor de sistema (sin reglas de pertenencia); las reglas se prueban en AccessPolicyTest
+    private Actor actor = Actor.SYSTEM;
+    @Spy private AccessPolicy accessPolicy = new AccessPolicy(() -> actor, null);
     @InjectMocks private ImageClassificationService service;
 
     private Doctor doctor;
@@ -365,6 +371,41 @@ class ImageClassificationServiceTest {
             assertThat(r.isSuccess()).isFalse();
             assertThat(r.getMessage()).isEqualTo("La imagen médica 50 está retirada");
             verify(imageClassificationRepository, never()).delete(any());
+        }
+    }
+
+    @Nested
+    @DisplayName("pertenencia (ADR-014)")
+    class Pertenencia {
+
+        @Test
+        @DisplayName("doctor: clasificar como otro doctor responde doctor no encontrado")
+        void clasificarComoOtro() {
+            actor = Actor.user("u-doc", java.util.Set.of("Doctor"), 3, null);
+            when(doctorRepository.findById(2)).thenReturn(Optional.of(doctor));
+
+            assertThat(service.create(dto).getMessage()).isEqualTo("Doctor no encontrado con ID: 2");
+            verify(imageClassificationRepository, never()).save(any());
+        }
+
+        @Test
+        @DisplayName("doctor: borrar la clasificación de otro doctor responde no encontrada")
+        void borrarAjena() {
+            actor = Actor.user("u-doc", java.util.Set.of("Doctor"), 3, null);
+            when(imageClassificationRepository.findById(7)).thenReturn(Optional.of(
+                    ImageClassification.builder().id(7).doctor(doctor).medicalImg(imagen).build()));
+
+            assertThat(service.delete(7).getMessage()).isEqualTo("Diagnóstico de imagen no encontrado con ID: 7");
+            verify(imageClassificationRepository, never()).delete(any());
+        }
+
+        @Test
+        @DisplayName("paciente: no consulta clasificaciones (listado vacío)")
+        void pacienteNoConsulta() {
+            actor = Actor.user("u-pac", java.util.Set.of("Patient"), null, 7);
+
+            assertThat(service.findAll(new PageRequestDTO()).getData().getContent()).isEmpty();
+            verify(imageClassificationRepository, never()).findAll(any());
         }
     }
 }

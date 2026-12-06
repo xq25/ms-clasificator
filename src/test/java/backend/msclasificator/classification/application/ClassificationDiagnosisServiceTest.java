@@ -34,6 +34,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import backend.msclasificator.identity.application.AccessPolicy;
+import backend.msclasificator.identity.domain.Actor;
+import org.mockito.Spy;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -51,6 +54,9 @@ class ClassificationDiagnosisServiceTest {
     @Mock private DatasetRepository datasetRepository;
     @Mock private CategoryDiagnosticRepository categoryDiagnosticRepository;
 
+    // ADR-014: actor de sistema (sin reglas de pertenencia); las reglas se prueban en AccessPolicyTest
+    private Actor actor = Actor.SYSTEM;
+    @Spy private AccessPolicy accessPolicy = new AccessPolicy(() -> actor, null);
     @InjectMocks private ClassificationDiagnosisService service;
 
     private static final LocalDateTime DESLIZADA = LocalDateTime.of(2026, 3, 1, 10, 0);
@@ -383,6 +389,24 @@ class ClassificationDiagnosisServiceTest {
 
             assertThat(r.getMessage()).isEqualTo("Diagnósticos obtenidos exitosamente");
             assertThat(r.getData().getContent()).containsExactly(summary);
+        }
+    }
+
+    @Nested
+    @DisplayName("pertenencia (ADR-014)")
+    class Pertenencia {
+
+        @Test
+        @DisplayName("doctor: borrar un sub-diagnóstico de la clasificación de otro doctor responde no encontrado")
+        void borrarAjeno() {
+            actor = Actor.user("u-doc", java.util.Set.of("Doctor"), 3, null);
+            ImageClassification ajena = ImageClassification.builder().id(5)
+                    .doctor(backend.msclasificator.doctor.domain.Doctor.builder().id(9).build()).build();
+            when(repository.findById(7)).thenReturn(java.util.Optional.of(
+                    backend.msclasificator.classification.domain.ClassificationDiagnosis.builder().id(7).imageDiagnostic(ajena).build()));
+
+            assertThat(service.delete(7).getMessage()).isEqualTo("Diagnóstico de imagen no encontrado con ID: 7");
+            verify(repository, never()).delete(any());
         }
     }
 }

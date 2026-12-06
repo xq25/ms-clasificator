@@ -52,4 +52,9 @@ class ClinicalRecordPersistenceAdapter implements ClinicalRecordRepository {
     public void delete(ClinicalRecord clinicalRecord) {
         jpa.delete(clinicalRecord);
     }
+
+    @Override
+    public long countByPatientId(Integer patientId) {
+        return jpa.countByPatientId(patientId);
+    }
 }

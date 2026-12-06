@@ -75,5 +75,9 @@ public interface MedicalImageJpaRepository extends JpaRepository<MedicalImage, I
     """)
     void detachImagesByPatientId(@Param("patientId") Integer patientId);
 
+    Page<MedicalImage> findByClinicalRecordPatientIdAndActiveTrue(Integer patientId, Pageable pageable);
 
+    Page<MedicalImage> findByMedicalImageTypeIdAndClinicalRecordPatientIdAndActiveTrue(Integer medicalImageTypeId, Integer patientId, Pageable pageable);
+
+    long countByClinicalRecordPatientIdAndActiveTrue(Integer patientId);
 }

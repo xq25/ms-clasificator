@@ -68,7 +68,7 @@
 }
 ```
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -89,7 +89,7 @@
 }
 ```
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -150,7 +150,7 @@
 
 - `Diagnóstico de imagen no encontrado con ID: {id}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -194,7 +194,7 @@
 }
 ```
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -238,7 +238,7 @@
 }
 ```
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -247,7 +247,7 @@
 `POST {{baseUrl}}/api/image-diagnostics`
 
 - **Autenticación:** `Authorization: Bearer <JWT>`
-- **Reglas:** Un deslizamiento = un POST. El tipo de la imagen debe tener dataset activo y área de evaluación; el doctor debe pertenecer a esa área; la categoría debe ser del dataset activo; un doctor clasifica una imagen una sola vez; la imagen no puede estar retirada. La respuesta trae en `diagnostics` la definición de la categoría vigente al deslizar.
+- **Reglas:** Un deslizamiento = un POST. El tipo de la imagen debe tener dataset activo y área de evaluación; el doctor debe pertenecer a esa área; la categoría debe ser del dataset activo; un doctor clasifica una imagen una sola vez; la imagen no puede estar retirada; un doctor solo clasifica con su propio `doctorId` (admin puede hacerlo por otro, ADR-014). La respuesta trae en `diagnostics` la definición de la categoría vigente al deslizar.
 
 **Cuerpo (`application/json`, `ImageClassificationCreateDTO`):**
 
@@ -339,7 +339,7 @@
 - `Categoría no encontrada con ID: {datasetCategoryId}`
 - `Ya existe un diagnóstico dado por ese doctor a esa imagen médica`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -348,7 +348,7 @@
 `DELETE {{baseUrl}}/api/image-diagnostics/{id}`
 
 - **Autenticación:** `Authorization: Bearer <JWT>`
-- **Reglas:** No se puede borrar si la imagen está retirada (clasificación congelada).
+- **Reglas:** No se puede borrar si la imagen está retirada (clasificación congelada). Un doctor solo borra las suyas (ADR-014).
 
 | Parámetro | Ubicación | Tipo | Requerido |
 |---|---|---|---|
@@ -369,7 +369,7 @@
 - `La imagen médica {id} está retirada`
 - `Diagnóstico de imagen no encontrado con ID: {id}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -417,7 +417,7 @@
 }
 ```
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -438,7 +438,7 @@
 }
 ```
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -482,7 +482,7 @@
 
 - `Diagnóstico de imagen no encontrado con ID: {id}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -533,7 +533,7 @@
 
 - `ImageClassification no encontrado con ID: {imageDiagnosticId}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -615,7 +615,7 @@
 - `ImageClassification no encontrado con ID: {imageDiagnosticId}`
 - `MedicalDiagnostic no encontrado con ID: {medicalDiagnosticId}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -645,6 +645,6 @@
 - `La imagen médica {id} está retirada`
 - `Diagnóstico de imagen no encontrado con ID: {id}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---

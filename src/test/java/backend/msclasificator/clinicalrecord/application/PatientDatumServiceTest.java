@@ -29,6 +29,9 @@ import org.springframework.dao.DataIntegrityViolationException;
 
 import java.util.List;
 import java.util.Optional;
+import backend.msclasificator.identity.application.AccessPolicy;
+import backend.msclasificator.identity.domain.Actor;
+import org.mockito.Spy;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -47,6 +50,9 @@ class PatientDatumServiceTest {
     @Mock private PrimitiveDatumRepository primitiveDatumRepository;
     @Mock private PatientDatumMapper mapper;
 
+    // ADR-014: actor de sistema (sin reglas de pertenencia); las reglas se prueban en AccessPolicyTest
+    private Actor actor = Actor.SYSTEM;
+    @Spy private AccessPolicy accessPolicy = new AccessPolicy(() -> actor, null);
     @InjectMocks private PatientDatumService service;
 
     private final PrimitiveDatum frecuenciaCardiaca = PrimitiveDatum.builder()
@@ -357,6 +363,31 @@ class PatientDatumServiceTest {
             doThrow(new DataIntegrityViolationException("fk")).when(patientDatumRepository).delete(datum);
 
             assertThat(service.delete(8).getMessage()).isEqualTo("Violacion a integridad de la base de datos: fk");
+        }
+    }
+
+    @Nested
+    @DisplayName("pertenencia (ADR-014)")
+    class Pertenencia {
+
+        @Test
+        @DisplayName("paciente: por dato primitivo solo trae los valores de sus historias")
+        void porDatoPrimitivo() {
+            actor = Actor.user("u-pac", java.util.Set.of("Patient"), null, 7);
+            when(primitiveDatumRepository.existsById(1)).thenReturn(true);
+            when(patientDatumRepository.findByPrimitiveDatumId(1)).thenReturn(java.util.List.of(
+                    backend.msclasificator.clinicalrecord.domain.PatientDatum.builder().id(1).clinicalRecord(backend.msclasificator.clinicalrecord.domain.ClinicalRecord.builder().id(16).patient(backend.msclasificator.patient.domain.Patient.builder().id(7).build()).build()).build(),
+                    backend.msclasificator.clinicalrecord.domain.PatientDatum.builder().id(2).clinicalRecord(backend.msclasificator.clinicalrecord.domain.ClinicalRecord.builder().id(15).patient(backend.msclasificator.patient.domain.Patient.builder().id(8).build()).build()).build()));
+
+            assertThat(service.findByPrimitiveDatumId(1).getData()).hasSize(1);
+        }
+
+        @Test
+        @DisplayName("usuario sin relación clínica: conteo 0")
+        void sinRelacion() {
+            actor = Actor.user("u-x", java.util.Set.of(), null, null);
+
+            assertThat(service.count().getData()).isZero();
         }
     }
 }

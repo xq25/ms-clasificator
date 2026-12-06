@@ -58,4 +58,14 @@ class PatientDatumPersistenceAdapter implements PatientDatumRepository {
     public void delete(PatientDatum patientDatum) {
         jpa.delete(patientDatum);
     }
+
+    @Override
+    public PageResult<PatientDatum> findByPatientId(Integer patientId, PageQuery query) {
+        return PageMapper.toResult(jpa.findByClinicalRecordPatientId(patientId, PageMapper.toPageable(query)));
+    }
+
+    @Override
+    public long countByPatientId(Integer patientId) {
+        return jpa.countByClinicalRecordPatientId(patientId);
+    }
 }

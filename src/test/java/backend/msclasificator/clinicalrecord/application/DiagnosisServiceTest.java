@@ -26,6 +26,9 @@ import org.springframework.dao.DataIntegrityViolationException;
 
 import java.util.List;
 import java.util.Optional;
+import backend.msclasificator.identity.application.AccessPolicy;
+import backend.msclasificator.identity.domain.Actor;
+import org.mockito.Spy;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -45,6 +48,9 @@ class DiagnosisServiceTest {
     @Mock private MedicalDiagnosticRepository medicalDiagnosticRepository;
     @Mock private DiagnosisMapper mapper;
 
+    // ADR-014: actor de sistema (sin reglas de pertenencia); las reglas se prueban en AccessPolicyTest
+    private Actor actor = Actor.SYSTEM;
+    @Spy private AccessPolicy accessPolicy = new AccessPolicy(() -> actor, null);
     @InjectMocks private DiagnosisService service;
 
     private final Diagnosis diagnosis = Diagnosis.builder().id(3).build();
@@ -259,6 +265,31 @@ class DiagnosisServiceTest {
             doThrow(new DataIntegrityViolationException("fk")).when(diagnosisRepository).delete(diagnosis);
 
             assertThat(service.delete(3).getMessage()).isEqualTo("Violacion a integridad de la base de datos: fk");
+        }
+    }
+
+    @Nested
+    @DisplayName("pertenencia (ADR-014)")
+    class Pertenencia {
+
+        @Test
+        @DisplayName("paciente: un diagnóstico de otra historia responde no encontrado")
+        void ajeno() {
+            actor = Actor.user("u-pac", java.util.Set.of("Patient"), null, 7);
+            when(diagnosisRepository.findById(3)).thenReturn(java.util.Optional.of(
+                    backend.msclasificator.clinicalrecord.domain.Diagnosis.builder().id(3).clinicalRecord(backend.msclasificator.clinicalrecord.domain.ClinicalRecord.builder().id(15).patient(backend.msclasificator.patient.domain.Patient.builder().id(8).build()).build()).build()));
+
+            assertThat(service.findById(3).getMessage()).isEqualTo("Diagnosis no encontrado con ID: 3");
+        }
+
+        @Test
+        @DisplayName("paciente: los diagnósticos de una historia ajena responden historia no encontrada")
+        void historiaAjena() {
+            actor = Actor.user("u-pac", java.util.Set.of("Patient"), null, 7);
+            when(clinicalRecordRepository.existsById(10)).thenReturn(true);
+            org.mockito.Mockito.doReturn(false).when(accessPolicy).canSeeClinicalRecordId(10);
+
+            assertThat(service.findByClinicalRecordId(10, new PageRequestDTO()).getMessage()).isEqualTo("Clinical Record no encontrado con ID: 10");
         }
     }
 }

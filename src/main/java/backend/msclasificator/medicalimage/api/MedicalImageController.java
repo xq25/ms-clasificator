@@ -137,6 +137,23 @@ public class MedicalImageController {
     }
 
     // Tamaño de la cola del doctor, sin descargarla (ADR-014)
+    // ADR-014: cola y conteo del doctor que hace la petición. La ruta literal "me" gana sobre {doctorId}.
+    @GetMapping("undianosed/doctor/me/image-type/{medicalImageTypeId}/count")
+    public ResponseEntity<ApiResponse<Long>> countUndiagnosedForCurrentDoctor(@PathVariable Integer medicalImageTypeId) {
+        ApiResponse<Long> response = medicalImageService.countUndiagnosedForCurrentDoctor(medicalImageTypeId);
+        return response.isSuccess()
+                ? ResponseEntity.ok(response)
+                : ResponseEntity.badRequest().body(response);
+    }
+
+    @GetMapping("undianosed/doctor/me/image-type/{medicalImageTypeId}")
+    public ResponseEntity<ApiResponse<List<MedicalImageResponseDTO>>> findUndiagnosedForCurrentDoctor(@PathVariable Integer medicalImageTypeId) {
+        ApiResponse<List<MedicalImageResponseDTO>> response = medicalImageService.findUndiagnosedForCurrentDoctor(medicalImageTypeId);
+        return response.isSuccess()
+                ? ResponseEntity.ok(response)
+                : ResponseEntity.badRequest().body(response);
+    }
+
     @GetMapping("undianosed/doctor/{doctorId}/image-type/{medicalImageTypeId}/count")
     public ResponseEntity<ApiResponse<Long>> countUndiagnosedByDoctorAndImageType(@PathVariable Integer doctorId, @PathVariable Integer medicalImageTypeId) {
         ApiResponse<Long> response = medicalImageService.countUndiagnosedByDoctorAndMedicalImageType(doctorId, medicalImageTypeId);

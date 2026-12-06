@@ -37,4 +37,11 @@ public interface MedicalImageRepository {
     long count();
 
     MedicalImage save(MedicalImage medicalImage);
+
+    // ADR-014: imágenes activas de las historias de un paciente (alcance del actor paciente)
+    PageResult<MedicalImage> findByPatientId(Integer patientId, PageQuery query);
+
+    PageResult<MedicalImage> findByMedicalImageTypeIdAndPatientId(Integer medicalImageTypeId, Integer patientId, PageQuery query);
+
+    long countByPatientId(Integer patientId);
 }

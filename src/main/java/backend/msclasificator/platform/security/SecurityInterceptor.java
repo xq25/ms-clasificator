@@ -1,124 +1,83 @@
 package backend.msclasificator.platform.security;
 
+import backend.msclasificator.identity.application.ActorDirectory;
+import backend.msclasificator.identity.application.port.out.IdentityProvider;
+import backend.msclasificator.identity.domain.Actor;
+import backend.msclasificator.identity.domain.Authorization;
+import backend.msclasificator.identity.infrastructure.web.RequestCurrentActor;
 import backend.msclasificator.shared.api.ApiResponse;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestTemplate;
-import org.springframework.web.servlet.HandlerInterceptor;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.HandlerInterceptor;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
-import java.util.HashMap;
-import java.util.Map;
-
+/**
+ * Valida cada petición contra ms-security ({@code authorize}, ADR-014) y deja el {@link Actor} en la petición.
+ * <ul>
+ *   <li>Sin header {@code Authorization}: 401.</li>
+ *   <li>Token inválido, vencido o usuario inexistente ({@code userId: null}): 401.</li>
+ *   <li>Token válido sin permiso para la ruta: 403.</li>
+ *   <li>ms-security caído o respuesta ilegible: {@code SecurityServiceException} → 503 (ADR-009, GlobalExceptionHandler).</li>
+ * </ul>
+ */
 @Component
 public class SecurityInterceptor implements HandlerInterceptor {
 
     private static final Logger logger = LoggerFactory.getLogger(SecurityInterceptor.class);
 
-    @Autowired
-    private RestTemplate restTemplate;
+    static final String INVALID_TOKEN = "Token inválido o usuario no encontrado";
 
-    @Value("${ms.security.url}")
-    private String securityUrl;
-
+    private final IdentityProvider identityProvider;
+    private final ActorDirectory actorDirectory;
     // Mismo mapper JSON que usan los controladores: las respuestas del filtro salen con el formato de ApiResponse
-    @Autowired
-    private ObjectMapper objectMapper;
+    private final ObjectMapper objectMapper;
+
+    public SecurityInterceptor(IdentityProvider identityProvider, ActorDirectory actorDirectory, ObjectMapper objectMapper) {
+        this.identityProvider = identityProvider;
+        this.actorDirectory = actorDirectory;
+        this.objectMapper = objectMapper;
+    }
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-        // Extraemos los valores de la petición (Front)
         String url = request.getRequestURI();
         String method = request.getMethod();
         String authHeader = request.getHeader("Authorization");
 
-        // Si NO trae headers de autorización, lanzamos excepción
-        if (authHeader == null || authHeader.isEmpty()) {
+        if (authHeader == null || authHeader.isBlank()) {
             logger.warn("Token de autorización faltante para: {} {}", method, url);
             writeError(response, HttpStatus.UNAUTHORIZED, "Token de autorización faltante");
             return false;
         }
 
-        // Extraemos el token del header (formato: "Bearer <token>")
-        String token = authHeader.replace("Bearer ", "");
+        // Si ms-security falla lanza SecurityServiceException, que GlobalExceptionHandler traduce a 503
+        Authorization authorization = identityProvider.authorize(authHeader, url, method);
 
-        try {
-
-            // DATOS DE VALIDACIÓN
-            Map<String, String> permissionData = new HashMap<>();
-            permissionData.put("url", url);
-            permissionData.put("method", method);
-
-            // URL PARA VALIDACION
-            String validationUrl = securityUrl + "/api/public/security/permissions-validation";
-
-            // HEADERS
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_JSON);
-            headers.set("Authorization", authHeader); // reenviamos JWT al MS Security
-
-            // ENTITY
-            HttpEntity<Map<String, String>> requestEntity =
-                    new HttpEntity<>(permissionData, headers);
-
-            // REQUEST AL MS SECURITY
-            ResponseEntity<ApiResponse> responseEntity =
-                    restTemplate.exchange(
-                            validationUrl,
-                            HttpMethod.POST,
-                            requestEntity,
-                            ApiResponse.class
-                    );
-
-            // RESPONSE BODY
-            ApiResponse apiResponse = responseEntity.getBody();
-
-            if (apiResponse == null) {
-
-                logger.error("Respuesta vacía del MS Security");
-
-                writeError(response, HttpStatus.INTERNAL_SERVER_ERROR, "Respuesta inválida del servicio de seguridad");
-                return false;
-            }
-
-            // EXTRAER DATA
-            Boolean isAuthorized =
-                    (Boolean) apiResponse.getData();
-
-            // ACCESS GRANTED ( Acceso concedido)
-            if (Boolean.TRUE.equals(isAuthorized)) {
-
-                logger.info("Acceso autorizado para: {} {}", method, url);
-                return true;
-            }
-
-            // ACCESS DENIED ( Token Invalido o Permisos insuficientes )
-            logger.warn("{} para: {} {}", apiResponse.getMessage(), method, url);
-
-            writeError(response, HttpStatus.FORBIDDEN, apiResponse.getMessage());
+        if (!authorization.validToken()) {
+            logger.warn("Token inválido para: {} {}", method, url);
+            writeError(response, HttpStatus.UNAUTHORIZED, INVALID_TOKEN);
             return false;
-
-        } catch (Exception error) {
-
-            logger.error("Error al validar permisos: {}", error.getMessage());
-            writeError(response, HttpStatus.UNAUTHORIZED, "Error al validar permisos");
-            return false;
-
         }
+
+        if (!authorization.allowed()) {
+            logger.warn("Permiso denegado para: {} {}", method, url);
+            String message = authorization.message() != null ? authorization.message() : "Permiso denegado";
+            writeError(response, HttpStatus.FORBIDDEN, message);
+            return false;
+        }
+
+        Actor actor = actorDirectory.resolve(authorization.userId(), authorization.roles());
+        RequestCurrentActor.store(request, actor);
+        logger.info("Acceso autorizado para: {} {}", method, url);
+        return true;
     }
 
     // Bug #25: UTF-8 explícito (antes salía ISO-8859-1) y formato ApiResponse, igual que el resto de la API
@@ -129,4 +88,3 @@ public class SecurityInterceptor implements HandlerInterceptor {
         response.getWriter().write(objectMapper.writeValueAsString(ApiResponse.error(message)));
     }
 }
-

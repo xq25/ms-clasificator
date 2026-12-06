@@ -66,7 +66,7 @@
 }
 ```
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -113,7 +113,7 @@
 
 - `Error al buscar diagnósticos por nombre: {message}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -160,7 +160,7 @@
 
 - `Error al buscar diagnósticos por código: {message}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -181,7 +181,7 @@
 }
 ```
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -223,7 +223,7 @@
 - `Error al buscar diagnóstico por ID: {message}`
 - `Diagnóstico médico no encontrado con ID: {id}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -260,7 +260,7 @@
 - `No se encontró un diagnóstico padre con ID: {parentDiagnosticId}`
 - `Error al buscar diagnósticos por ID de diagnóstico padre: {message}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -337,7 +337,7 @@
 - `Ya existe un diagnóstico con el código: {diagnosticCode}`
 - `Diagnóstico padre no encontrado con ID: {parentDiagnosticId}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -414,7 +414,7 @@
 - `Diagnóstico médico no encontrado con ID: {id}`
 - `Ya existe un diagnóstico con el código: {diagnosticCode}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -446,7 +446,7 @@
 - `No se puede retirar el diagnóstico {code}: es el diagnóstico padre de un dataset activo. Retire primero el dataset.`
 - `Diagnóstico médico no encontrado con ID: {id}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -492,7 +492,7 @@
 - `Sub-diagnóstico no encontrado con ID: {subDiagnosticId}`
 - `Este sub-diagnóstico ya está asignado a otro diagnóstico padre`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -537,6 +537,6 @@
 - `No se puede remover este sub-diagnóstico porque está asignado a una categoría dentro de un dataset.`
 - `Sub-diagnóstico no encontrado con ID: {subDiagnosticId}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---

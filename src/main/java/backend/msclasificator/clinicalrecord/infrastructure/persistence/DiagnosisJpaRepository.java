@@ -15,4 +15,8 @@ public interface DiagnosisJpaRepository extends JpaRepository<Diagnosis, Integer
 
     @Query("SELECT COUNT(d) FROM Diagnosis d")
     long countAll();
+
+    Page<Diagnosis> findByClinicalRecordPatientId(Integer patientId, Pageable pageable);
+
+    long countByClinicalRecordPatientId(Integer patientId);
 }

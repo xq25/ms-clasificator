@@ -27,9 +27,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import backend.msclasificator.identity.application.AccessPolicy;
 
 @Service
 public class ImageClassificationService {
+
+    @Autowired
+    private AccessPolicy accessPolicy;
 
     @Autowired
     private ImageClassificationRepository imageDiagnosticRepository;
@@ -60,7 +64,7 @@ public class ImageClassificationService {
 
     @Transactional(readOnly = true)
     public ApiResponse<PagedResponse<ImageClassificationSummaryDTO>> findAll(PageRequestDTO pageRequest) {
-        PageResult<ImageClassificationSummaryDTO> page = imageDiagnosticRepository.findAll(pageRequest.toPageQuery())
+        PageResult<ImageClassificationSummaryDTO> page = accessPolicy.classificationsPage(pageRequest.toPageQuery(), imageDiagnosticRepository::findAll)
                 .map(imageDiagnosticMapper::toSummaryDTO);
 
         return ApiResponse.success(
@@ -78,13 +82,14 @@ public class ImageClassificationService {
 
     @Transactional(readOnly = true)
     public ApiResponse<Long> count() {
-        return ApiResponse.success(imageDiagnosticRepository.count(), "Total de diagnósticos de imagen");
+        return ApiResponse.success(accessPolicy.classificationsCount(imageDiagnosticRepository::count), "Total de diagnósticos de imagen");
     }
 
     @Transactional(readOnly = true)
     public ApiResponse<ImageClassificationResponseDTO> findById(Integer id) {
         try {
             ImageClassificationResponseDTO imageDiagnostic = imageDiagnosticRepository.findById(id)
+                    .filter(c -> accessPolicy.canSeeClassifications())
                     .map(this::toResponse)
                     .orElseThrow(() -> new IllegalArgumentException("Diagnóstico de imagen no encontrado con ID: " + id));
 
@@ -98,8 +103,7 @@ public class ImageClassificationService {
     @Transactional(readOnly = true)
     public ApiResponse<PagedResponse<ImageClassificationSummaryDTO>> findByDoctorId(Integer doctorId, PageRequestDTO pageRequest) {
         try {
-            PageResult<ImageClassificationSummaryDTO> page = imageDiagnosticRepository
-                    .findByDoctorId(doctorId, pageRequest.toPageQuery())
+            PageResult<ImageClassificationSummaryDTO> page = accessPolicy.classificationsPage(pageRequest.toPageQuery(), q -> imageDiagnosticRepository.findByDoctorId(doctorId, q))
                     .map(imageDiagnosticMapper::toSummaryDTO);
 
             return ApiResponse.success(
@@ -123,8 +127,7 @@ public class ImageClassificationService {
     @Transactional(readOnly = true)
     public ApiResponse<PagedResponse<ImageClassificationSummaryDTO>> findByMedicalImgId(Integer medicalImgId, PageRequestDTO pageRequest) {
         try {
-            PageResult<ImageClassificationSummaryDTO> page = imageDiagnosticRepository
-                    .findByMedicalImageId(medicalImgId, pageRequest.toPageQuery())
+            PageResult<ImageClassificationSummaryDTO> page = accessPolicy.classificationsPage(pageRequest.toPageQuery(), q -> imageDiagnosticRepository.findByMedicalImageId(medicalImgId, q))
                     .map(imageDiagnosticMapper::toSummaryDTO);
 
             return ApiResponse.success(
@@ -154,6 +157,8 @@ public class ImageClassificationService {
 
             // Validamos que el doctor exista
             Doctor doctor = doctorRepository.findById(imageDiagnosticCreateDTO.getDoctorId())
+                    // ADR-014: un doctor solo clasifica como él mismo; admin puede hacerlo por otro
+                    .filter(accessPolicy::canActAs)
                     .orElseThrow(() -> new IllegalArgumentException("Doctor no encontrado con ID: " + imageDiagnosticCreateDTO.getDoctorId()));
 
             // Validamos que la imagen exista
@@ -213,6 +218,8 @@ public class ImageClassificationService {
     public ApiResponse<Void> delete(Integer id) {
         try {
             ImageClassification imageDiagnostic = imageDiagnosticRepository.findById(id)
+                    // ADR-014: el doctor solo borra sus clasificaciones
+                    .filter(c -> accessPolicy.canActAs(c.getDoctor()))
                     .orElseThrow(() -> new IllegalArgumentException("Diagnóstico de imagen no encontrado con ID: " + id));
 
             // Las clasificaciones de una imagen retirada quedan congeladas (ADR-013)

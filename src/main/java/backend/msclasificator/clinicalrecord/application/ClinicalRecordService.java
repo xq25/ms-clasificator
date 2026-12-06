@@ -20,9 +20,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Date;
+import backend.msclasificator.identity.application.AccessPolicy;
 
 @Service
 public class ClinicalRecordService {
+
+    @Autowired
+    private AccessPolicy accessPolicy;
 
     @Autowired
     private ClinicalRecordRepository clinicalRecordRepository;
@@ -38,7 +42,7 @@ public class ClinicalRecordService {
 
     @Transactional(readOnly = true)
     public ApiResponse<PagedResponse<ClinicalRecordSummaryDTO>> findAll(PageRequestDTO pageRequest) {
-        PageResult<ClinicalRecordSummaryDTO> page = clinicalRecordRepository.findAll(pageRequest.toPageQuery())
+        PageResult<ClinicalRecordSummaryDTO> page = accessPolicy.scopedPage(pageRequest.toPageQuery(), clinicalRecordRepository::findAll, clinicalRecordRepository::findByPatientId)
                 .map(clinicalRecordMapper::toSummaryDTO);
 
         return ApiResponse.success(
@@ -56,14 +60,14 @@ public class ClinicalRecordService {
 
     @Transactional(readOnly = true)
     public ApiResponse<Long> count() {
-        return ApiResponse.success(clinicalRecordRepository.count(), "Total de registros médicos");
+        return ApiResponse.success(accessPolicy.scopedCount(clinicalRecordRepository::count, clinicalRecordRepository::countByPatientId), "Total de registros médicos");
     }
 
     // No cargamos toda la informacion
     @Transactional(readOnly = true)
     public ApiResponse<ClinicalRecordResponseDTO> findById(Integer id) {
         try {
-            ClinicalRecord clinicalRecord = clinicalRecordRepository.findById(id)
+            ClinicalRecord clinicalRecord = clinicalRecordRepository.findById(id).filter(accessPolicy::canSeeClinicalRecord)
                     .orElseThrow(() -> new IllegalArgumentException("Clinical Record no encontrado con ID: " + id));
 
             return ApiResponse.success(clinicalRecordMapper.toResponseDTO(clinicalRecord), "Registro médico obtenido exitosamente");
@@ -77,7 +81,7 @@ public class ClinicalRecordService {
     @Transactional(readOnly = true)
     public ApiResponse<PagedResponse<ClinicalRecordSummaryDTO>> findByPatientId(Integer patientId, PageRequestDTO pageRequest) {
         try {
-            if (!this.patientRepository.existsById(patientId)) {
+            if (!this.patientRepository.existsById(patientId) || !accessPolicy.canSeePatient(patientId)) {
                 return ApiResponse.error("Paciente no encontrado con ID: " + patientId);
             }
 
@@ -108,7 +112,7 @@ public class ClinicalRecordService {
                 return ApiResponse.error("El DTO no puede ser nulo");
             }
 
-            Patient patient = patientRepository.findById(dto.getPatientId()).orElse(null);
+            Patient patient = patientRepository.findById(dto.getPatientId()).filter(p -> accessPolicy.canSeePatient(p.getId())).orElse(null);
             if (patient == null) {
                 return ApiResponse.error("El paciente asignado no existe, con id " + dto.getPatientId());
             }
@@ -135,7 +139,7 @@ public class ClinicalRecordService {
                 return ApiResponse.error("El DTO no puede ser nulo");
             }
 
-            ClinicalRecord clinicalRecord = clinicalRecordRepository.findById(id)
+            ClinicalRecord clinicalRecord = clinicalRecordRepository.findById(id).filter(accessPolicy::canSeeClinicalRecord)
                     .orElseThrow(() -> new IllegalArgumentException("Clinical Record no encontrado con ID: " + id));
 
             // Misma regla que create (bug #12)
@@ -159,7 +163,7 @@ public class ClinicalRecordService {
     @Transactional
     public ApiResponse<Void> delete(Integer id) {
         try {
-            ClinicalRecord clinicalRecord = clinicalRecordRepository.findById(id)
+            ClinicalRecord clinicalRecord = clinicalRecordRepository.findById(id).filter(accessPolicy::canSeeClinicalRecord)
                     .orElseThrow(() -> new IllegalArgumentException(
                             "Clinical Record no encontrado con ID: " + id
                     ));
@@ -186,11 +190,11 @@ public class ClinicalRecordService {
     public ApiResponse<ClinicalRecordResponseDTO> changePatient(Integer clinicalRecordId, Integer newPatientId){
         try {
             // Validar que exista el clinicalRecord
-            ClinicalRecord clinicalRecord = this.clinicalRecordRepository.findById(clinicalRecordId)
+            ClinicalRecord clinicalRecord = this.clinicalRecordRepository.findById(clinicalRecordId).filter(accessPolicy::canSeeClinicalRecord)
                     .orElseThrow(() -> new IllegalArgumentException("Clinical Record no encontrado con ID: " + clinicalRecordId));
 
             // Validar que exista el paciente nuevo
-            Patient newPatient = this.patientRepository.findById(newPatientId).orElse(null);
+            Patient newPatient = this.patientRepository.findById(newPatientId).filter(p -> accessPolicy.canSeePatient(p.getId())).orElse(null);
             if (newPatient == null) {
                 throw new IllegalArgumentException("Paciente no encontrado con ID: " + newPatientId);
             }

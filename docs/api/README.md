@@ -33,14 +33,14 @@ Todas las rutas `/api/**`, salvo `/api/public/**`, exigen el JWT de ms-security:
 Authorization: Bearer <JWT>
 ```
 
-En cada petición, ms-clasificator le pregunta a ms-security si ese usuario puede usar esa URL con ese método. Las respuestas de este filtro usan el mismo formato `ApiResponse` que el resto de la API (`success: false`, `message`, `timestamp`), en UTF-8:
+En cada petición, ms-clasificator le pregunta a ms-security (`authorize`) si ese usuario puede usar esa URL con ese método y quién es (ADR-014). Las respuestas de este filtro usan el mismo formato `ApiResponse` que el resto de la API (`success: false`, `message`, `timestamp`), en UTF-8:
 
 | Caso | Código | Cuerpo |
 |---|---|---|
 | Sin header `Authorization` | `401` | `message`: `Token de autorización faltante` |
-| Token inválido, vencido o sin permiso para la ruta | `403` | `message`: el mensaje de ms-security (p. ej. `Token inválido o usuario no encontrado`) |
-| ms-security no respondió o rechazó la validación | `401` | `message`: `Error al validar permisos` |
-| ms-security respondió vacío | `500` | `message`: `Respuesta inválida del servicio de seguridad` |
+| Token inválido, vencido o usuario inexistente | `401` | `message`: `Token inválido o usuario no encontrado` |
+| Token válido sin permiso para la ruta | `403` | `message`: el mensaje de ms-security (p. ej. `Permiso denegado`) |
+| ms-security no responde o responde algo ilegible | `503` | `message`: `No se pudo validar el permiso en ms-security` |
 
 ```json
 {
@@ -49,6 +49,26 @@ En cada petición, ms-clasificator le pregunta a ms-security si ese usuario pued
   "timestamp": "2026-11-28T15:26:16.438"
 }
 ```
+
+### 2.1 Qué datos ve cada usuario (ADR-014)
+
+ms-security decide **qué acción** puede hacer cada rol (la ruta). ms-clasificator decide **sobre qué datos**:
+
+| Recurso | admin | Doctor | Paciente | Sin relación clínica |
+|---|---|---|---|---|
+| Pacientes (detalle, búsquedas por documento o userId, listado, conteo) | todos | todos | solo él | ninguno |
+| Historias clínicas, datos clínicos, diagnósticos clínicos | todos | todos | solo los suyos | ninguno |
+| Imágenes (detalle, `/content`, `/url`, por historia, por tipo, listado, conteo) | todas | todas | solo las de sus historias | ninguna |
+| Cola `undianosed` y su conteo | de cualquier doctor | solo la suya | — | — |
+| Clasificaciones y sub-diagnósticos | todas | consultar todas; crear y borrar solo las suyas | ninguna | ninguna |
+
+- **Quién es quién:** es doctor quien tiene un registro de doctor con su `userId`, y paciente quien tiene un registro de paciente. Solo el rol `admin` da acceso total (sin distinguir mayúsculas); si además es doctor o paciente, prevalece `admin`.
+- **Datos ajenos:** responden **igual que si no existieran**, con el mismo `400 "… no encontrado con ID: {id}"`. Ejemplo: un paciente que pide `GET /api/clinical-records/15` de otro paciente recibe `{"success": false, "message": "Clinical Record no encontrado con ID: 15"}`.
+- **Listados y conteos** se filtran: un paciente recibe solo lo suyo y `totalElements` cuenta solo lo suyo; un usuario sin relación clínica recibe listas vacías y conteo `0`.
+- **Una imagen sin historia clínica** solo la ven admin y doctores.
+- **Cola del doctor:** use `GET /api/medical-images/undianosed/doctor/me/image-type/{medicalImageTypeId}` (y `/count`). Con `{doctorId}` sigue funcionando, pero un doctor solo puede pedir la suya: otro id responde `400 "Doctor no encontrado con ID: {doctorId}"`.
+- **Clasificar** (`POST /api/image-diagnostics`): `doctorId` se mantiene en el cuerpo; un doctor debe enviar el suyo (otro id responde `400 "Doctor no encontrado con ID: {doctorId}"`). Solo admin puede clasificar en nombre de otro doctor. Borrar una clasificación, o crear y borrar sus sub-diagnósticos, solo lo puede hacer su autor (o admin).
+- **Cambios de vínculo:** al dar de alta o borrar un paciente o un doctor, el cambio se ve en la siguiente petición de ese usuario.
 
 ## 3. Formato de respuesta (`ApiResponse`)
 
@@ -88,7 +108,7 @@ Todas las respuestas de los controladores (salvo los endpoints internos, que dev
 | `413` | El archivo supera el tamaño máximo de subida. |
 | `415` | `Content-Type` no soportado (p. ej. `text/plain` donde se espera JSON). |
 | `401` / `403` | Filtro de seguridad (sección 2). |
-| `503` | ms-security falló al dar de alta o consultar un paciente/doctor (verificar usuario, asignar rol, nombre/email). El alta no deja nada guardado. |
+| `503` | ms-security falló: al validar el permiso de la petición, o al dar de alta o consultar un paciente/doctor (verificar usuario, asignar rol, nombre/email; el alta no deja nada guardado). También si falla el almacenamiento de imágenes. |
 | `500` | Error interno no esperado. |
 
 ### 4.1 Errores de formato de la petición
@@ -173,7 +193,7 @@ El resto (pacientes, doctores, áreas, historias clínicas y sus datos, datos pr
   - Los errores sí llegan en JSON (`ApiResponse`): `400` si no existe, `503` si el almacenamiento falla.
 - **`imageUrl`:** obsoleto, siempre `null`. Se mantiene en el detalle y en la cola para no romper el contrato; no lo use.
 - **URL directa (opcional):** `GET /api/medical-images/{id}/url` da una URL firmada que deja de servir a los **60 segundos**. Solo para casos que necesiten una URL (p. ej. un visor externo).
-- **Contadores de la cola:** `GET /api/medical-images/undianosed/doctor/{doctorId}/image-type/{medicalImageTypeId}/count` devuelve solo el número (`data: 7`), sin descargar la cola.
+- **Contadores de la cola:** `GET /api/medical-images/undianosed/doctor/me/image-type/{medicalImageTypeId}/count` devuelve solo el número (`data: 7`) del doctor que hace la petición, sin descargar la cola. La variante con `{doctorId}` exige que sea el propio (salvo admin).
 - **Listados:** devuelven el resumen, sin URL.
 
 ## 9. Valores enumerados

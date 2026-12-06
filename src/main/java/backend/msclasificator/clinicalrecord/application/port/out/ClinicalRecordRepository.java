@@ -21,4 +21,7 @@ public interface ClinicalRecordRepository {
     ClinicalRecord save(ClinicalRecord clinicalRecord);
 
     void delete(ClinicalRecord clinicalRecord);
+
+    // ADR-014: historias de un paciente (alcance del actor paciente)
+    long countByPatientId(Integer patientId);
 }

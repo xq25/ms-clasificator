@@ -20,9 +20,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import backend.msclasificator.identity.application.AccessPolicy;
 
 @Service
 public class DiagnosisService {
+
+    @Autowired
+    private AccessPolicy accessPolicy;
 
     @Autowired
     private DiagnosisRepository diagnosisRepository;
@@ -38,7 +42,7 @@ public class DiagnosisService {
 
     @Transactional(readOnly = true)
     public ApiResponse<PagedResponse<DiagnosisSummaryDTO>> findAll(PageRequestDTO pageRequest) {
-        PageResult<DiagnosisSummaryDTO> page = diagnosisRepository.findAll(pageRequest.toPageQuery())
+        PageResult<DiagnosisSummaryDTO> page = accessPolicy.scopedPage(pageRequest.toPageQuery(), diagnosisRepository::findAll, diagnosisRepository::findByPatientId)
                 .map(diagnosisMapper::toSummaryDTO);
 
         return ApiResponse.success(
@@ -56,13 +60,13 @@ public class DiagnosisService {
 
     @Transactional(readOnly = true)
     public ApiResponse<Long> count() {
-        return ApiResponse.success(diagnosisRepository.count(), "Total de diagnósticos");
+        return ApiResponse.success(accessPolicy.scopedCount(diagnosisRepository::count, diagnosisRepository::countByPatientId), "Total de diagnósticos");
     }
 
     @Transactional(readOnly = true)
     public ApiResponse<DiagnosisResponseDTO> findById(Integer id) {
         try {
-            DiagnosisResponseDTO diagnosis = diagnosisRepository.findById(id)
+            DiagnosisResponseDTO diagnosis = diagnosisRepository.findById(id).filter(d -> accessPolicy.canSeeClinicalRecord(d.getClinicalRecord()))
                     .map(diagnosisMapper::toResponseDTO)
                     .orElseThrow(() -> new IllegalArgumentException("Diagnosis no encontrado con ID: " + id));
 
@@ -75,7 +79,7 @@ public class DiagnosisService {
     @Transactional(readOnly = true)
     public ApiResponse<PagedResponse<DiagnosisSummaryDTO>> findByClinicalRecordId(Integer clinicalRecordId, PageRequestDTO pageRequest) {
 
-        if (!clinicalRecordRepository.existsById(clinicalRecordId)) {
+        if (!clinicalRecordRepository.existsById(clinicalRecordId) || !accessPolicy.canSeeClinicalRecordId(clinicalRecordId)) {
             return ApiResponse.error("Clinical Record no encontrado con ID: " + clinicalRecordId);
         }
 
@@ -103,7 +107,7 @@ public class DiagnosisService {
             if (dto == null) return ApiResponse.error("El DTO no puede ser nulo");
 
             // Validamos que exista el clinicalRecord
-            ClinicalRecord clinicalRecord = clinicalRecordRepository.findById(dto.getClinicalRecordId())
+            ClinicalRecord clinicalRecord = clinicalRecordRepository.findById(dto.getClinicalRecordId()).filter(accessPolicy::canSeeClinicalRecord)
                     .orElseThrow(() -> new IllegalArgumentException("Clinical Record no encontrado con ID: " + dto.getClinicalRecordId()));
 
             // Validamos que exista el medicalDiagnostic
@@ -130,7 +134,7 @@ public class DiagnosisService {
     @Transactional
     public ApiResponse<Void> delete(Integer id) {
         try {
-            Diagnosis diagnosis = diagnosisRepository.findById(id)
+            Diagnosis diagnosis = diagnosisRepository.findById(id).filter(d -> accessPolicy.canSeeClinicalRecord(d.getClinicalRecord()))
                     .orElseThrow(() -> new IllegalArgumentException("Diagnosis no encontrado con ID: " + id));
 
             diagnosisRepository.delete(diagnosis);

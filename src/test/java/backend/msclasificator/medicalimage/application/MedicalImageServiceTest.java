@@ -35,6 +35,9 @@ import java.io.ByteArrayInputStream;
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
+import backend.msclasificator.identity.application.AccessPolicy;
+import backend.msclasificator.identity.domain.Actor;
+import org.mockito.Spy;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -59,6 +62,9 @@ class MedicalImageServiceTest {
     @Mock private ImageStorage imageStorage;
     @Mock private MedicalImageMapper mapper;
 
+    // ADR-014: actor de sistema (sin reglas de pertenencia); las reglas se prueban en AccessPolicyTest
+    private Actor actor = Actor.SYSTEM;
+    @Spy private AccessPolicy accessPolicy = new AccessPolicy(() -> actor, null);
     @InjectMocks private MedicalImageService service;
 
     private static ImageFile archivo(String contentType, long size) {
@@ -507,6 +513,72 @@ class MedicalImageServiceTest {
 
             assertThat(service.countUndiagnosedByDoctorAndMedicalImageType(2, 1).getMessage())
                     .isEqualTo("No se encontró el tipo de imagen médica con ID: 1");
+        }
+    }
+
+    @Nested
+    @DisplayName("pertenencia (ADR-014)")
+    class Pertenencia {
+
+        @Test
+        @DisplayName("doctor: la cola de otro doctor responde doctor no encontrado")
+        void colaAjena() {
+            actor = Actor.user("u-doc", java.util.Set.of("Doctor"), 3, null);
+
+            assertThat(service.findUndiagnosedByDoctorAndMedicalImageType(5, 1).getMessage()).isEqualTo("Doctor no encontrado con ID: 5");
+            assertThat(service.countUndiagnosedByDoctorAndMedicalImageType(5, 1).getMessage()).isEqualTo("Doctor no encontrado con ID: 5");
+            verify(medicalImageTypeRepository, never()).existsById(any());
+        }
+
+        @Test
+        @DisplayName("doctor/me: usa el doctorId del actor")
+        void colaPropia() {
+            actor = Actor.user("u-doc", java.util.Set.of("Doctor"), 3, null);
+            when(medicalImageTypeRepository.existsById(1)).thenReturn(true);
+            when(medicalImageRepository.countUndiagnosedImagesByDoctorAndMedicalImageType(3, 1)).thenReturn(4L);
+
+            assertThat(service.countUndiagnosedForCurrentDoctor(1).getData()).isEqualTo(4L);
+        }
+
+        @Test
+        @DisplayName("doctor/me sin doctor asociado: error")
+        void sinDoctor() {
+            actor = Actor.user("u-adm", java.util.Set.of("admin"), null, null);
+
+            assertThat(service.findUndiagnosedForCurrentDoctor(1).getMessage()).isEqualTo("Doctor no encontrado para el usuario actual");
+        }
+
+        @Test
+        @DisplayName("paciente: el contenido de una imagen ajena responde no encontrada, sin tocar el storage")
+        void contenidoAjeno() {
+            actor = Actor.user("u-pac", java.util.Set.of("Patient"), null, 7);
+            when(medicalImageRepository.findByIdIncludingRetired(5)).thenReturn(java.util.Optional.of(
+                    MedicalImage.builder().id(5).imageKey("k").clinicalRecord(backend.msclasificator.clinicalrecord.domain.ClinicalRecord.builder().id(15).patient(backend.msclasificator.patient.domain.Patient.builder().id(8).build()).build()).build()));
+
+            assertThatThrownBy(() -> service.openContent(5))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("Imagen médica no encontrada con ID: 5");
+            verify(imageStorage, never()).open(anyString());
+        }
+
+        @Test
+        @DisplayName("paciente: una imagen sin historia clínica tampoco la ve")
+        void sinHistoria() {
+            actor = Actor.user("u-pac", java.util.Set.of("Patient"), null, 7);
+            when(medicalImageRepository.findByIdIncludingRetired(6)).thenReturn(java.util.Optional.of(MedicalImage.builder().id(6).build()));
+
+            assertThat(service.findById(6).getMessage()).isEqualTo("Imagen médica no encontrada con ID: 6");
+        }
+
+        @Test
+        @DisplayName("paciente: el listado trae solo las imágenes de sus historias")
+        void listado() {
+            actor = Actor.user("u-pac", java.util.Set.of("Patient"), null, 7);
+            when(medicalImageRepository.findByPatientId(org.mockito.ArgumentMatchers.eq(7), any()))
+                    .thenReturn(new backend.msclasificator.shared.application.PageResult<>(java.util.List.of(), 0, 10, 0, 0, true));
+
+            assertThat(service.findAll(new PageRequestDTO()).isSuccess()).isTrue();
+            verify(medicalImageRepository, never()).findAll(any());
         }
     }
 }
