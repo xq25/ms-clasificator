@@ -43,6 +43,21 @@ public interface MedicalImageJpaRepository extends JpaRepository<MedicalImage, I
     """)
     List<MedicalImage> findUndiagnosedImagesByDoctorAndMedicalImageType(@Param("doctorId") Integer doctorId, @Param("medicalImageTypeId") Integer medicalImageTypeId);
 
+    // Misma condición que la cola, solo contando
+    @Query("""
+        SELECT COUNT(m)
+        FROM MedicalImage m
+        WHERE m.medicalImageType.id = :medicalImageTypeId
+          AND m.active = true
+          AND NOT EXISTS (
+                SELECT d
+                FROM ImageClassification d
+                WHERE d.medicalImg = m
+                  AND d.doctor.id = :doctorId
+          )
+    """)
+    long countUndiagnosedImagesByDoctorAndMedicalImageType(@Param("doctorId") Integer doctorId, @Param("medicalImageTypeId") Integer medicalImageTypeId);
+
 
     /**
      * Desvincular en bloque todas las imágenes médicas asociadas a los ClinicalRecord

@@ -14,6 +14,8 @@ import backend.msclasificator.medicalimage.application.port.out.MedicalImageRepo
 import backend.msclasificator.medicalimage.application.port.out.MedicalImageTypeRepository;
 import backend.msclasificator.medicalimage.domain.MedicalImage;
 import backend.msclasificator.medicalimage.domain.MedicalImageType;
+import backend.msclasificator.medicalimage.application.port.out.StoredImage;
+import backend.msclasificator.medicalimage.api.dto.MedicalImageUrlDTO;
 import backend.msclasificator.shared.api.ApiResponse;
 import backend.msclasificator.shared.api.PageRequestDTO;
 import backend.msclasificator.shared.api.PagedResponse;
@@ -30,10 +32,12 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.ByteArrayInputStream;
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.inOrder;
@@ -408,6 +412,101 @@ class MedicalImageServiceTest {
 
             assertThat(r.isSuccess()).isTrue();
             assertThat(r.getData()).isSameAs(dto);
+        }
+    }
+
+    @Nested
+    @DisplayName("contenido, URL temporal y conteo de la cola (ADR-014)")
+    class EntregaProtegida {
+
+        private final MedicalImage imagen = MedicalImage.builder().id(5).imageKey("diagnostics/abc.png").contentType("image/png").build();
+
+        @Test
+        @DisplayName("openContent: lee la imagen por el puerto con su tipo")
+        void abreContenido() {
+            ByteArrayInputStream bytes = new ByteArrayInputStream(new byte[]{1, 2, 3});
+            when(medicalImageRepository.findByIdIncludingRetired(5)).thenReturn(Optional.of(imagen));
+            when(imageStorage.open("diagnostics/abc.png")).thenReturn(new StoredImage(bytes, "image/png", 3));
+
+            StoredImage r = service.openContent(5);
+
+            assertThat(r.content()).isSameAs(bytes);
+            assertThat(r.contentType()).isEqualTo("image/png");
+            assertThat(r.size()).isEqualTo(3);
+        }
+
+        @Test
+        @DisplayName("openContent: si el storage no informa el tipo, usa el guardado al subir")
+        void tipoDeRespaldo() {
+            when(medicalImageRepository.findByIdIncludingRetired(5)).thenReturn(Optional.of(imagen));
+            when(imageStorage.open("diagnostics/abc.png")).thenReturn(new StoredImage(new ByteArrayInputStream(new byte[0]), null, 0));
+
+            assertThat(service.openContent(5).contentType()).isEqualTo("image/png");
+        }
+
+        @Test
+        @DisplayName("openContent: también sirve imágenes retiradas (historial)")
+        void imagenRetirada() {
+            imagen.retire();
+            when(medicalImageRepository.findByIdIncludingRetired(5)).thenReturn(Optional.of(imagen));
+            when(imageStorage.open("diagnostics/abc.png")).thenReturn(new StoredImage(new ByteArrayInputStream(new byte[0]), "image/png", 0));
+
+            assertThat(service.openContent(5)).isNotNull();
+        }
+
+        @Test
+        @DisplayName("openContent: imagen inexistente lanza IllegalArgumentException (400) sin tocar el storage")
+        void inexistente() {
+            when(medicalImageRepository.findByIdIncludingRetired(5)).thenReturn(Optional.empty());
+
+            assertThatThrownBy(() -> service.openContent(5))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("Imagen médica no encontrada con ID: 5");
+            verify(imageStorage, never()).open(anyString());
+        }
+
+        @Test
+        @DisplayName("temporaryUrl: URL firmada de 60 segundos")
+        void urlTemporal() {
+            when(medicalImageRepository.findByIdIncludingRetired(5)).thenReturn(Optional.of(imagen));
+            when(imageStorage.presignedUrl("diagnostics/abc.png", Duration.ofSeconds(60))).thenReturn("http://minio/firmada");
+
+            ApiResponse<MedicalImageUrlDTO> r = service.temporaryUrl(5);
+
+            assertThat(r.isSuccess()).isTrue();
+            assertThat(r.getMessage()).isEqualTo("URL temporal generada exitosamente");
+            assertThat(r.getData().url()).isEqualTo("http://minio/firmada");
+            assertThat(r.getData().expiresInSeconds()).isEqualTo(60);
+        }
+
+        @Test
+        @DisplayName("temporaryUrl: imagen inexistente responde error")
+        void urlInexistente() {
+            when(medicalImageRepository.findByIdIncludingRetired(5)).thenReturn(Optional.empty());
+
+            assertThat(service.temporaryUrl(5).getMessage()).isEqualTo("Imagen médica no encontrada con ID: 5");
+        }
+
+        @Test
+        @DisplayName("countUndiagnosed: devuelve el tamaño de la cola sin cargar imágenes")
+        void conteo() {
+            when(medicalImageTypeRepository.existsById(1)).thenReturn(true);
+            when(medicalImageRepository.countUndiagnosedImagesByDoctorAndMedicalImageType(2, 1)).thenReturn(7L);
+
+            ApiResponse<Long> r = service.countUndiagnosedByDoctorAndMedicalImageType(2, 1);
+
+            assertThat(r.getData()).isEqualTo(7L);
+            assertThat(r.getMessage()).isEqualTo("Imágenes médicas pendientes de clasificar");
+            verify(medicalImageRepository, never()).findUndiagnosedImagesByDoctorAndMedicalImageType(any(), any());
+        }
+
+        @Test
+        @DisplayName("countUndiagnosed: tipo inexistente responde error")
+        void conteoTipoInexistente() {
+            when(medicalImageTypeRepository.existsById(1)).thenReturn(false);
+
+            assertThat(service.countUndiagnosedByDoctorAndMedicalImageType(2, 1).getMessage())
+                    .isEqualTo("No se encontró el tipo de imagen médica con ID: 1");
         }
     }
 }

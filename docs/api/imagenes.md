@@ -29,6 +29,9 @@
 | `GET` | `/api/medical-images/{id}` | Obtener por ID |
 | `GET` | `/api/medical-images/image-type/{medicalImageTypeId}` | Imágenes de un tipo |
 | `GET` | `/api/medical-images/clinical-record/{clinicalRecordId}` | Imágenes de una historia clínica |
+| `GET` | `/api/medical-images/{id}/content` | Contenido de la imagen (bytes) |
+| `GET` | `/api/medical-images/{id}/url` | URL temporal firmada (60 s) |
+| `GET` | `/api/medical-images/undianosed/doctor/{doctorId}/image-type/{medicalImageTypeId}/count` | Cola del doctor: cuántas imágenes de un tipo le faltan |
 | `GET` | `/api/medical-images/undianosed/doctor/{doctorId}/image-type/{medicalImageTypeId}` | Cola del doctor: imágenes de un tipo que aún no clasificó |
 | `DELETE` | `/api/medical-images/{id}` | Retirar (soft delete) |
 
@@ -496,7 +499,7 @@ Otros mensajes de éxito posibles: `Tipos de imagen asociados al área de evalua
   "data": {
     "id": 1,
     "imageKey": "diagnostics/3f8a1b2c-4d5e-6f7a-8b9c-0d1e2f3a4b5c.png",
-    "imageUrl": "http://localhost/api/minio/medical-images/diagnostics/3f8a1b2c-4d5e-6f7a-8b9c-0d1e2f3a4b5c.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=604800&X-Amz-Signature=...",
+    "imageUrl": null,
     "provider": "minio",
     "contentType": "image/png",
     "medicalImageType": {
@@ -525,6 +528,8 @@ Otros mensajes de éxito posibles: `Tipos de imagen asociados al área de evalua
 - `Error al subir imagen al storage: {message}`
 - `Tipo de imagen medica no encontrada con ID: {medicalImageTypeId}`
 - `Clinical record no encontrado con ID: {clinicalRecordId}`
+
+**`503`:** el almacenamiento de imágenes (MinIO/S3) no responde.
 
 **Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
 
@@ -603,7 +608,7 @@ Otros mensajes de éxito posibles: `Tipos de imagen asociados al área de evalua
 `GET {{baseUrl}}/api/medical-images/{id}`
 
 - **Autenticación:** `Authorization: Bearer <JWT>`
-- **Reglas:** Devuelve también imágenes retiradas (`active: false`). `imageUrl` es una URL pre-firmada válida por 7 días; no se guarda.
+- **Reglas:** Devuelve también imágenes retiradas (`active: false`). `imageUrl` es obsoleto y llega `null` (ADR-014): la imagen se pide a `GET /api/medical-images/{id}/content`.
 
 | Parámetro | Ubicación | Tipo | Requerido |
 |---|---|---|---|
@@ -618,7 +623,7 @@ Otros mensajes de éxito posibles: `Tipos de imagen asociados al área de evalua
   "data": {
     "id": 1,
     "imageKey": "diagnostics/3f8a1b2c-4d5e-6f7a-8b9c-0d1e2f3a4b5c.png",
-    "imageUrl": "http://localhost/api/minio/medical-images/diagnostics/3f8a1b2c-4d5e-6f7a-8b9c-0d1e2f3a4b5c.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=604800&X-Amz-Signature=...",
+    "imageUrl": null,
     "provider": "minio",
     "contentType": "image/png",
     "medicalImageType": {
@@ -672,7 +677,7 @@ Otros mensajes de éxito posibles: `Tipos de imagen asociados al área de evalua
       {
         "id": 1,
         "imageKey": "diagnostics/3f8a1b2c-4d5e-6f7a-8b9c-0d1e2f3a4b5c.png",
-        "imageUrl": "http://localhost/api/minio/medical-images/diagnostics/3f8a1b2c-4d5e-6f7a-8b9c-0d1e2f3a4b5c.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=604800&X-Amz-Signature=...",
+        "imageUrl": null,
         "provider": "minio",
         "contentType": "image/png",
         "medicalImageType": {
@@ -762,6 +767,106 @@ Otros mensajes de éxito posibles: `Tipos de imagen asociados al área de evalua
 
 ---
 
+### Contenido de la imagen (bytes)
+
+`GET {{baseUrl}}/api/medical-images/{id}/content`
+
+- **Autenticación:** `Authorization: Bearer <JWT>`
+- **Reglas:** Responde los **bytes** de la imagen (no JSON), con su `Content-Type` y las cabeceras `Cache-Control: no-store, private`, `Content-Disposition: inline` y `X-Content-Type-Options: nosniff`. Pídala con el token (p. ej. `HttpClient` con `responseType: 'blob'`) y muéstrela con un `blob:`; un `<img src>` directo no envía el token. Sirve también imágenes retiradas. Los errores sí son JSON (`ApiResponse`). Si el almacenamiento falla responde 503.
+
+| Parámetro | Ubicación | Tipo | Requerido |
+|---|---|---|---|
+| `id` | ruta | Integer | obligatorio |
+
+**Respuesta exitosa — `200`:**
+
+```http
+HTTP/1.1 200
+Content-Type: image/png
+Content-Length: 48213
+Cache-Control: no-store, private
+Content-Disposition: inline
+X-Content-Type-Options: nosniff
+
+<bytes de la imagen>
+```
+
+**Errores de negocio — `400`** (`success: false`, en `message`):
+
+- `Imagen médica no encontrada con ID: {id}`
+
+**`503`:** el almacenamiento de imágenes (MinIO/S3) no responde.
+
+**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+
+---
+
+### URL temporal firmada (60 s)
+
+`GET {{baseUrl}}/api/medical-images/{id}/url`
+
+- **Autenticación:** `Authorization: Bearer <JWT>`
+- **Reglas:** Opcional, para casos que necesiten una URL directa (p. ej. un visor externo). La URL deja de servir a los 60 segundos y no se guarda. Prefiera `/content`. Si el almacenamiento falla responde 503.
+
+| Parámetro | Ubicación | Tipo | Requerido |
+|---|---|---|---|
+| `id` | ruta | Integer | obligatorio |
+
+**Respuesta exitosa — `200`:**
+
+```json
+{
+  "success": true,
+  "message": "URL temporal generada exitosamente",
+  "data": {
+    "url": "http://localhost/api/minio/medical-images/diagnostics/3f8a1b2c-4d5e-6f7a-8b9c-0d1e2f3a4b5c.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=60&X-Amz-Signature=...",
+    "expiresInSeconds": 60
+  },
+  "timestamp": "2026-11-28T15:01:16.343"
+}
+```
+
+**Errores de negocio — `400`** (`success: false`, en `message`):
+
+- `Imagen médica no encontrada con ID: {id}`
+
+**`503`:** el almacenamiento de imágenes (MinIO/S3) no responde.
+
+**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+
+---
+
+### Cola del doctor: cuántas imágenes de un tipo le faltan
+
+`GET {{baseUrl}}/api/medical-images/undianosed/doctor/{doctorId}/image-type/{medicalImageTypeId}/count`
+
+- **Autenticación:** `Authorization: Bearer <JWT>`
+- **Reglas:** Mismo criterio que la cola, pero devuelve solo el número (para contadores del menú y del panel), sin URLs ni imágenes.
+
+| Parámetro | Ubicación | Tipo | Requerido |
+|---|---|---|---|
+| `doctorId` | ruta | Integer | obligatorio |
+| `medicalImageTypeId` | ruta | Integer | obligatorio |
+
+**Respuesta exitosa — `200`:**
+
+```json
+{
+  "success": true,
+  "message": "Imágenes médicas pendientes de clasificar",
+  "data": 13,
+  "timestamp": "2026-11-28T15:01:16.343"
+}
+```
+
+**Errores de negocio — `400`** (`success: false`, en `message`):
+
+- `No se encontró el tipo de imagen médica con ID: {medicalImageTypeId}`
+
+**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+
+---
+
 ### Cola del doctor: imágenes de un tipo que aún no clasificó
 
 `GET {{baseUrl}}/api/medical-images/undianosed/doctor/{doctorId}/image-type/{medicalImageTypeId}`
@@ -784,7 +889,7 @@ Otros mensajes de éxito posibles: `Tipos de imagen asociados al área de evalua
     {
       "id": 1,
       "imageKey": "diagnostics/3f8a1b2c-4d5e-6f7a-8b9c-0d1e2f3a4b5c.png",
-      "imageUrl": "http://localhost/api/minio/medical-images/diagnostics/3f8a1b2c-4d5e-6f7a-8b9c-0d1e2f3a4b5c.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=604800&X-Amz-Signature=...",
+      "imageUrl": null,
       "provider": "minio",
       "contentType": "image/png",
       "medicalImageType": {

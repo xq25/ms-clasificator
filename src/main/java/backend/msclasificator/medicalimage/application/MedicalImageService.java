@@ -17,6 +17,8 @@ import backend.msclasificator.medicalimage.application.port.out.MedicalImageType
 import backend.msclasificator.medicalimage.application.port.out.MedicalImageRepository;
 import backend.msclasificator.medicalimage.application.port.out.ImageFile;
 import backend.msclasificator.medicalimage.application.port.out.ImageStorage;
+import backend.msclasificator.medicalimage.application.port.out.StoredImage;
+import backend.msclasificator.medicalimage.api.dto.MedicalImageUrlDTO;
 import backend.msclasificator.medicalimage.application.exception.ImageStorageException;
 import backend.msclasificator.medicalimage.application.exception.InvalidImageTypeException;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +27,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Set;
 
@@ -41,6 +44,9 @@ public class MedicalImageService {
     private final MedicalImageMapper medicalImgMapper;
 
     private static final String DEFAULT_FOLDER = "diagnostics";
+
+    // Vigencia de la URL firmada opcional (ADR-014)
+    static final Duration URL_TTL = Duration.ofSeconds(60);
 
     // Tipos MIME permitidos para imágenes médicas (antes en el adaptador MinIO, ADR-012)
     private static final Set<String> ALLOWED_TYPES = Set.of(
@@ -226,6 +232,44 @@ public class MedicalImageService {
         } catch (IllegalArgumentException ex) {
             return ApiResponse.error("Error al obtener imágenes médicas no diagnosticadas: " + ex.getMessage());
         }
+    }
+
+    // CONTENIDO Y URL TEMPORAL (ADR-014): la imagen se entrega a través de la API, nunca con URLs largas.
+    // También para imágenes retiradas: su historial de clasificaciones las sigue mostrando (ADR-013).
+    // Si la imagen no existe lanza IllegalArgumentException (400); si falla el storage, ImageStorageException (503).
+    @Transactional(readOnly = true)
+    public StoredImage openContent(Integer id) {
+        MedicalImage img = findIncludingRetired(id);
+        StoredImage stored = imageStorage.open(img.getImageKey());
+        // El tipo guardado al subir manda si el storage no lo informa
+        String contentType = stored.contentType() != null ? stored.contentType() : img.getContentType();
+        return new StoredImage(stored.content(), contentType, stored.size());
+    }
+
+    @Transactional(readOnly = true)
+    public ApiResponse<MedicalImageUrlDTO> temporaryUrl(Integer id) {
+        try {
+            MedicalImage img = findIncludingRetired(id);
+            String url = imageStorage.presignedUrl(img.getImageKey(), URL_TTL);
+            return ApiResponse.success(new MedicalImageUrlDTO(url, URL_TTL.getSeconds()), "URL temporal generada exitosamente");
+        } catch (IllegalArgumentException ex) {
+            return ApiResponse.error(ex.getMessage());
+        }
+    }
+
+    // Tamaño de la cola del doctor, sin descargarla (contadores del front)
+    @Transactional(readOnly = true)
+    public ApiResponse<Long> countUndiagnosedByDoctorAndMedicalImageType(Integer doctorId, Integer medicalImageTypeId) {
+        if (!medicalImageTypeRepository.existsById(medicalImageTypeId)) {
+            return ApiResponse.error("No se encontró el tipo de imagen médica con ID: " + medicalImageTypeId);
+        }
+        long pendientes = medicalImgRepository.countUndiagnosedImagesByDoctorAndMedicalImageType(doctorId, medicalImageTypeId);
+        return ApiResponse.success(pendientes, "Imágenes médicas pendientes de clasificar");
+    }
+
+    private MedicalImage findIncludingRetired(Integer id) {
+        return medicalImgRepository.findByIdIncludingRetired(id)
+                .orElseThrow(() -> new IllegalArgumentException("Imagen médica no encontrada con ID: " + id));
     }
 
     // DELETE — soft delete (ADR-013): la imagen se retira; su archivo en el storage y sus clasificaciones se conservan.

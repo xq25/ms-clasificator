@@ -21,8 +21,8 @@ import java.time.LocalDateTime;
  * - file_size   → tamaño en bytes — útil para billing y validaciones
 
  * CAMPO ELIMINADO:
- * - url → ya NO se guarda en la BD. La URL se genera dinámicamente con
- *          ImageStoragePort.generatePublicUrl(imageKey).
+ * - url → ya NO se guarda en la BD. La imagen se sirve por la API leyendo el storage con
+ *          ImageStorage.open(imageKey) (ADR-014).
  *   Por qué: las URLs pre-signed expiran. Si guardas la URL, en 24h está muerta.
  *   El image_key siempre es válido — la URL se genera on-demand.
 
