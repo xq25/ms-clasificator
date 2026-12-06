@@ -6122,6 +6122,121 @@
               ]
             },
             {
+              "name": "Mi cola: cuántas imágenes de un tipo me faltan — GET /api/medical-images/undianosed/doctor/me/image-type/{medicalImageTypeId}/count",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/medical-images/undianosed/doctor/me/image-type/:medicalImageTypeId/count",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "medical-images",
+                    "undianosed",
+                    "doctor",
+                    "me",
+                    "image-type",
+                    ":medicalImageTypeId",
+                    "count"
+                  ],
+                  "variable": [
+                    {
+                      "key": "medicalImageTypeId",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Mi cola: cuántas imágenes de un tipo me faltan. Conteo de la cola del doctor que hace la petición (ADR-014), para los contadores del menú. Si el usuario no es doctor: \"Doctor no encontrado para el usuario actual\"."
+              },
+              "response": [
+                {
+                  "name": "Éxito",
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Imágenes médicas pendientes de clasificar\",\n  \"data\": 13,\n  \"timestamp\": \"2026-11-28T15:01:16.343\"\n}"
+                },
+                {
+                  "name": "Error de negocio",
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"success\": false,\n  \"message\": \"Doctor no encontrado para el usuario actual\",\n  \"timestamp\": \"2026-11-28T15:01:16.343\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Mi cola: imágenes de un tipo que aún no clasifiqué — GET /api/medical-images/undianosed/doctor/me/image-type/{medicalImageTypeId}",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/medical-images/undianosed/doctor/me/image-type/:medicalImageTypeId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "medical-images",
+                    "undianosed",
+                    "doctor",
+                    "me",
+                    "image-type",
+                    ":medicalImageTypeId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "medicalImageTypeId",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Mi cola: imágenes de un tipo que aún no clasifiqué. La cola del doctor que hace la petición (ADR-014). Si el usuario no es doctor: \"Doctor no encontrado para el usuario actual\"."
+              },
+              "response": [
+                {
+                  "name": "Éxito",
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Imágenes médicas no diagnosticadas obtenidas exitosamente\",\n  \"data\": [\n    {\n      \"id\": 1,\n      \"imageKey\": \"diagnostics/3f8a1b2c-4d5e-6f7a-8b9c-0d1e2f3a4b5c.png\",\n      \"imageUrl\": null,\n      \"provider\": \"minio\",\n      \"contentType\": \"image/png\",\n      \"medicalImageType\": {\n        \"id\": 1,\n        \"name\": \"Electrocardiograma\",\n        \"active\": true\n      },\n      \"fileSize\": 48213,\n      \"createdAt\": \"2026-11-28T15:01:16.343\",\n      \"active\": true,\n      \"clinicalRecord\": {\n        \"id\": 1,\n        \"chiefComplaint\": \"Dolor torácico\",\n        \"visitDate\": \"2024-03-15T00:00:00.000Z\"\n      }\n    }\n  ],\n  \"timestamp\": \"2026-11-28T15:01:16.343\"\n}"
+                },
+                {
+                  "name": "Error de negocio",
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"success\": false,\n  \"message\": \"Doctor no encontrado para el usuario actual\",\n  \"timestamp\": \"2026-11-28T15:01:16.343\"\n}"
+                }
+              ]
+            },
+            {
               "name": "Cola del doctor: cuántas imágenes de un tipo le faltan — GET /api/medical-images/undianosed/doctor/{doctorId}/image-type/{medicalImageTypeId}/count",
               "request": {
                 "method": "GET",
@@ -6152,7 +6267,7 @@
                     }
                   ]
                 },
-                "description": "Cola del doctor: cuántas imágenes de un tipo le faltan. Mismo criterio que la cola, pero devuelve solo el número (para contadores del menú y del panel), sin URLs ni imágenes."
+                "description": "Cola del doctor: cuántas imágenes de un tipo le faltan. Mismo criterio que la cola, pero devuelve solo el número, sin URLs ni imágenes. Un doctor solo puede pedir el suyo; prefiera la ruta `doctor/me`."
               },
               "response": [
                 {
@@ -6179,7 +6294,7 @@
                       "value": "application/json"
                     }
                   ],
-                  "body": "{\n  \"success\": false,\n  \"message\": \"No se encontró el tipo de imagen médica con ID: {medicalImageTypeId}\",\n  \"timestamp\": \"2026-11-28T15:01:16.343\"\n}"
+                  "body": "{\n  \"success\": false,\n  \"message\": \"Doctor no encontrado con ID: {doctorId}\",\n  \"timestamp\": \"2026-11-28T15:01:16.343\"\n}"
                 }
               ]
             },
@@ -6213,7 +6328,7 @@
                     }
                   ]
                 },
-                "description": "Cola del doctor: imágenes de un tipo que aún no clasificó. Solo imágenes activas del tipo que el doctor no ha clasificado. Es la cola del \"Tinder médico\"."
+                "description": "Cola del doctor: imágenes de un tipo que aún no clasificó. Solo imágenes activas del tipo que el doctor no ha clasificado. Es la cola del \"Tinder médico\". Un doctor solo puede pedir la suya (otro id: \"Doctor no encontrado con ID\"); admin, la de cualquiera. Prefiera la ruta `doctor/me`."
               },
               "response": [
                 {
@@ -6240,7 +6355,7 @@
                       "value": "application/json"
                     }
                   ],
-                  "body": "{\n  \"success\": false,\n  \"message\": \"No se encontró el tipo de imagen médica con ID: {medicalImageTypeId}\",\n  \"timestamp\": \"2026-11-28T15:01:16.343\"\n}"
+                  "body": "{\n  \"success\": false,\n  \"message\": \"Doctor no encontrado con ID: {doctorId}\",\n  \"timestamp\": \"2026-11-28T15:01:16.343\"\n}"
                 }
               ]
             },
@@ -7989,7 +8104,7 @@
                     }
                   }
                 },
-                "description": "Clasificar una imagen (deslizamiento). Un deslizamiento = un POST. El tipo de la imagen debe tener dataset activo y área de evaluación; el doctor debe pertenecer a esa área; la categoría debe ser del dataset activo; un doctor clasifica una imagen una sola vez; la imagen no puede estar retirada. La respuesta trae en `diagnostics` la definición de la categoría vigente al deslizar."
+                "description": "Clasificar una imagen (deslizamiento). Un deslizamiento = un POST. El tipo de la imagen debe tener dataset activo y área de evaluación; el doctor debe pertenecer a esa área; la categoría debe ser del dataset activo; un doctor clasifica una imagen una sola vez; la imagen no puede estar retirada; un doctor solo clasifica con su propio `doctorId` (admin puede hacerlo por otro, ADR-014). La respuesta trae en `diagnostics` la definición de la categoría vigente al deslizar."
               },
               "response": [
                 {
@@ -8049,7 +8164,7 @@
                     }
                   }
                 },
-                "description": "Clasificar una imagen (deslizamiento). Un deslizamiento = un POST. El tipo de la imagen debe tener dataset activo y área de evaluación; el doctor debe pertenecer a esa área; la categoría debe ser del dataset activo; un doctor clasifica una imagen una sola vez; la imagen no puede estar retirada. La respuesta trae en `diagnostics` la definición de la categoría vigente al deslizar."
+                "description": "Clasificar una imagen (deslizamiento). Un deslizamiento = un POST. El tipo de la imagen debe tener dataset activo y área de evaluación; el doctor debe pertenecer a esa área; la categoría debe ser del dataset activo; un doctor clasifica una imagen una sola vez; la imagen no puede estar retirada; un doctor solo clasifica con su propio `doctorId` (admin puede hacerlo por otro, ADR-014). La respuesta trae en `diagnostics` la definición de la categoría vigente al deslizar."
               },
               "response": [
                 {
@@ -8089,7 +8204,7 @@
                     }
                   ]
                 },
-                "description": "Eliminar una clasificación. No se puede borrar si la imagen está retirada (clasificación congelada)."
+                "description": "Eliminar una clasificación. No se puede borrar si la imagen está retirada (clasificación congelada). Un doctor solo borra las suyas (ADR-014)."
               },
               "response": [
                 {

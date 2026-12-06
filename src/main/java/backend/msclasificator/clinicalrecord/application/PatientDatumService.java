@@ -21,9 +21,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import backend.msclasificator.identity.application.AccessPolicy;
 
 @Service
 public class PatientDatumService {
+
+	@Autowired
+	private AccessPolicy accessPolicy;
 
 	@Autowired
 	private PatientDatumRepository patientDatumRepository;
@@ -39,7 +43,7 @@ public class PatientDatumService {
 
 	@Transactional(readOnly = true)
 	public ApiResponse<PagedResponse<PatientDatumSummaryDTO>> findAll(PageRequestDTO pageRequest) {
-		PageResult<PatientDatumSummaryDTO> page = patientDatumRepository.findAll(pageRequest.toPageQuery())
+		PageResult<PatientDatumSummaryDTO> page = accessPolicy.scopedPage(pageRequest.toPageQuery(), patientDatumRepository::findAll, patientDatumRepository::findByPatientId)
 				.map(patientDatumMapper::toSummaryDTO);
 
 		return ApiResponse.success(
@@ -57,13 +61,13 @@ public class PatientDatumService {
 
 	@Transactional(readOnly = true)
 	public ApiResponse<Long> count() {
-		return ApiResponse.success(patientDatumRepository.count(), "Total de Patient Datum");
+		return ApiResponse.success(accessPolicy.scopedCount(patientDatumRepository::count, patientDatumRepository::countByPatientId), "Total de Patient Datum");
 	}
 
 	@Transactional(readOnly = true)
 	public ApiResponse<PatientDatumResponseDTO> findById(Integer id) {
 		try {
-			PatientDatumResponseDTO patientDatum = patientDatumRepository.findById(id)
+			PatientDatumResponseDTO patientDatum = patientDatumRepository.findById(id).filter(d -> accessPolicy.canSeeClinicalRecord(d.getClinicalRecord()))
 					.map(patientDatumMapper::toResponseDTO)
 					.orElseThrow(() -> new IllegalArgumentException("Patient Datum no encontrado con ID: " + id));
 
@@ -78,7 +82,7 @@ public class PatientDatumService {
 	@Transactional(readOnly = true)
 	public ApiResponse<List<PatientDatumResponseDTO>> findByClinicalRecordId(Integer clinicalRecordId) {
 		try {
-			if (!this.clinicalRecordRepository.existsById(clinicalRecordId)){
+			if (!this.clinicalRecordRepository.existsById(clinicalRecordId) || !accessPolicy.canSeeClinicalRecordId(clinicalRecordId)){
 				return ApiResponse.error("No se encontre un clinicalRecord con id : " + clinicalRecordId);
 			}
 
@@ -108,6 +112,7 @@ public class PatientDatumService {
 			List<PatientDatumSummaryDTO> patientDatums = this.patientDatumRepository
 					.findByPrimitiveDatumId(primitiveDatumId)
 					.stream()
+					.filter(d -> accessPolicy.canSeeClinicalRecord(d.getClinicalRecord()))
 					.map(patientDatumMapper::toSummaryDTO)
 					.toList();
 
@@ -127,7 +132,7 @@ public class PatientDatumService {
 				return ApiResponse.error("El DTO no puede ser nulo");
 			}
 
-			ClinicalRecord clinicalRecord = clinicalRecordRepository.findById(dto.getClinicalRecordId())
+			ClinicalRecord clinicalRecord = clinicalRecordRepository.findById(dto.getClinicalRecordId()).filter(accessPolicy::canSeeClinicalRecord)
 					.orElseThrow(() -> new IllegalArgumentException("Clinical Record no encontrado con ID: " + dto.getClinicalRecordId()));
 
 			PrimitiveDatum primitiveDatum = primitiveDatumRepository.findById(dto.getPrimitiveDatumId())
@@ -154,7 +159,7 @@ public class PatientDatumService {
 				return ApiResponse.error("El DTO no puede ser nulo");
 			}
 
-			PatientDatum existing = patientDatumRepository.findById(id)
+			PatientDatum existing = patientDatumRepository.findById(id).filter(d -> accessPolicy.canSeeClinicalRecord(d.getClinicalRecord()))
 					.orElseThrow(() -> new IllegalArgumentException("Patient Datum no encontrado con ID: " + id));
 
 			// Misma validación que create (bug #13): el valor debe ser compatible con el tipo del dato primitivo
@@ -172,7 +177,7 @@ public class PatientDatumService {
 	@Transactional
 	public ApiResponse<Void> delete(Integer id) {
 		try {
-			PatientDatum patientDatum = patientDatumRepository.findById(id)
+			PatientDatum patientDatum = patientDatumRepository.findById(id).filter(d -> accessPolicy.canSeeClinicalRecord(d.getClinicalRecord()))
 					.orElseThrow(() -> new IllegalArgumentException("Patient Datum no encontrado con ID: " + id));
 
 			patientDatumRepository.delete(patientDatum);

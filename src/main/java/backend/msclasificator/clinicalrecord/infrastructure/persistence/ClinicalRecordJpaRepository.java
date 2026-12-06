@@ -14,4 +14,6 @@ public interface ClinicalRecordJpaRepository extends JpaRepository<ClinicalRecor
 
     @Query("SELECT COUNT(c) FROM ClinicalRecord c")
     long countAll();
+
+    long countByPatientId(Integer patientId);
 }

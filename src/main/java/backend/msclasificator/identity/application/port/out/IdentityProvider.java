@@ -1,5 +1,6 @@
 package backend.msclasificator.identity.application.port.out;
 
+import backend.msclasificator.identity.domain.Authorization;
 import backend.msclasificator.identity.domain.UserInfo;
 
 // Puerto hacia el proveedor de identidad (hoy ms-security, ADR-012).
@@ -14,4 +15,8 @@ public interface IdentityProvider {
 
     // Nunca devuelve null
     UserInfo getUserInfo(String userId);
+
+    // ADR-014: ¿puede el dueño del token usar MÉTODO URL?, con su userId y roles. Nunca devuelve null.
+    // Token inválido: allowed=false y userId=null. Caída o respuesta ilegible: SecurityServiceException.
+    Authorization authorize(String authorizationHeader, String url, String method);
 }

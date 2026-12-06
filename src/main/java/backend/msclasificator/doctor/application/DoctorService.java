@@ -21,10 +21,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import backend.msclasificator.identity.application.ActorDirectory;
 
 @Service
 @Transactional
 public class DoctorService {
+
+    @Autowired
+    private ActorDirectory actorDirectory;
 
     @Autowired
     private DoctorRepository doctorRepository;
@@ -177,6 +181,10 @@ public class DoctorService {
 
         Doctor saved = doctorRepository.save(doctorMapper.toEntity(doctorCreateDTO));
 
+        // El usuario pasa a ser doctor: su Actor en caché ya no sirve (ADR-014)
+
+        actorDirectory.evict(doctorCreateDTO.getUserId());
+
         // Último paso: si falla, lanza SecurityServiceException y se revierte el guardado
         this.identityProvider.assignDefaultRole(doctorCreateDTO.getUserId(), "doctor");
 
@@ -242,6 +250,8 @@ public class DoctorService {
             }
 
             doctorRepository.delete(doctor);
+
+            actorDirectory.evict(doctor.getUserId());
             return ApiResponse.success("Doctor eliminado exitosamente");
 
         }catch (DataIntegrityViolationException ex) {

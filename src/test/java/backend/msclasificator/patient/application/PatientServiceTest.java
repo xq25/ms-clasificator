@@ -29,6 +29,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import backend.msclasificator.identity.application.AccessPolicy;
+import backend.msclasificator.identity.domain.Actor;
+import org.mockito.Spy;
+import backend.msclasificator.identity.application.ActorDirectory;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -48,6 +52,10 @@ class PatientServiceTest {
     @Mock private PatientMapper patientMapper;
     @Mock private IdentityProvider identityProvider;
 
+    // ADR-014: actor de sistema (sin reglas de pertenencia); las reglas se prueban en AccessPolicyTest
+    private Actor actor = Actor.SYSTEM;
+    @Spy private AccessPolicy accessPolicy = new AccessPolicy(() -> actor, null);
+    @Mock private ActorDirectory actorDirectory;
     @InjectMocks private PatientService service;
 
     private static final String USER_ID = "user-123";
@@ -401,6 +409,43 @@ class PatientServiceTest {
             InOrder orden = inOrder(medicalImageRepository, patientRepository);
             orden.verify(medicalImageRepository).detachImagesByPatientId(1);
             orden.verify(patientRepository).delete(patient);
+        }
+    }
+
+    @Nested
+    @DisplayName("pertenencia (ADR-014)")
+    class Pertenencia {
+
+        @Test
+        @DisplayName("paciente: otro paciente responde igual que si no existiera")
+        void ajeno() {
+            actor = Actor.user("u-pac", java.util.Set.of("Patient"), null, 7);
+            when(patientRepository.findById(8)).thenReturn(Optional.of(backend.msclasificator.patient.domain.Patient.builder().id(8).build()));
+
+            assertThat(service.findById(8).getMessage()).isEqualTo("Paciente no encontrado con ID: 8");
+            verify(identityProvider, never()).getUserInfo(anyString());
+        }
+
+        @Test
+        @DisplayName("paciente: el listado solo lo trae a él")
+        void listado() {
+            actor = Actor.user("u-pac", java.util.Set.of("Patient"), null, 7);
+            when(patientRepository.findById(7)).thenReturn(Optional.of(backend.msclasificator.patient.domain.Patient.builder().id(7).build()));
+
+            ApiResponse<PagedResponse<PatientSummaryDTO>> r = service.findAll(new PageRequestDTO());
+
+            assertThat(r.getData().getTotalElements()).isEqualTo(1);
+            assertThat(r.getData().getContent()).hasSize(1);
+            verify(patientRepository, never()).findAll(any());
+        }
+
+        @Test
+        @DisplayName("usuario sin relación clínica: conteo 0")
+        void sinRelacion() {
+            actor = Actor.user("u-x", java.util.Set.of(), null, null);
+
+            assertThat(service.count().getData()).isZero();
+            verify(patientRepository, never()).count();
         }
     }
 }

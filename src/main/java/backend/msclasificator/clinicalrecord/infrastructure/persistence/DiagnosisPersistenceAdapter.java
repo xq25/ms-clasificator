@@ -48,4 +48,14 @@ class DiagnosisPersistenceAdapter implements DiagnosisRepository {
     public void delete(Diagnosis diagnosis) {
         jpa.delete(diagnosis);
     }
+
+    @Override
+    public PageResult<Diagnosis> findByPatientId(Integer patientId, PageQuery query) {
+        return PageMapper.toResult(jpa.findByClinicalRecordPatientId(patientId, PageMapper.toPageable(query)));
+    }
+
+    @Override
+    public long countByPatientId(Integer patientId) {
+        return jpa.countByClinicalRecordPatientId(patientId);
+    }
 }

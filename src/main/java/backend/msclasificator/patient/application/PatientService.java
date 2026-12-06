@@ -21,6 +21,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Date;
+import backend.msclasificator.identity.application.AccessPolicy;
+import backend.msclasificator.identity.application.ActorDirectory;
+import backend.msclasificator.shared.application.PageQuery;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Predicate;
 
 @Service
 public class    PatientService {
@@ -37,13 +43,19 @@ public class    PatientService {
 
     @Autowired IdentityProvider identityProvider;
 
+    @Autowired
+    private AccessPolicy accessPolicy;
+
+    @Autowired
+    private ActorDirectory actorDirectory;
+
     /**
      * Obtener todos los pacientes
      * @return Lista de todos los pacientes
      */
     @Transactional(readOnly = true)
     public ApiResponse<PagedResponse<PatientSummaryDTO>> findAll(PageRequestDTO pageRequest) {
-        PageResult<PatientSummaryDTO> page = patientRepository.findAll(pageRequest.toPageQuery())
+        PageResult<PatientSummaryDTO> page = accessPolicy.scopedPage(pageRequest.toPageQuery(), patientRepository::findAll, (patientId, q) -> selfPage(patientId, q, p -> true))
                 .map(patientMapper::toSummaryDTO);
 
         return ApiResponse.success(
@@ -62,8 +74,8 @@ public class    PatientService {
     @Transactional(readOnly = true)
     public ApiResponse<PagedResponse<PatientSummaryDTO>> searchByDocument(String query, PageRequestDTO pageRequest) {
         try {
-            PageResult<PatientSummaryDTO> page = patientRepository
-                    .searchByDocument(query, pageRequest.toPageQuery())
+            PageResult<PatientSummaryDTO> page = accessPolicy.scopedPage(pageRequest.toPageQuery(), q -> patientRepository.searchByDocument(query, q),
+                            (patientId, q) -> selfPage(patientId, q, p -> containsIgnoreCase(p.getDocument(), query)))
                     .map(patientMapper::toSummaryDTO);
 
             return ApiResponse.success(
@@ -84,7 +96,7 @@ public class    PatientService {
 
     @Transactional(readOnly = true)
     public ApiResponse<Long> count() {
-        return ApiResponse.success(patientRepository.count(), "Total de pacientes");
+        return ApiResponse.success(accessPolicy.scopedCount(patientRepository::count, patientId -> patientRepository.existsById(patientId) ? 1 : 0), "Total de pacientes");
     }
 
     /**
@@ -96,7 +108,7 @@ public class    PatientService {
     public ApiResponse<PatientResponseDTO> findById(Integer id) {
         try{
             // se genera el dto con los datos del user vacios y se le agregan despues.
-            PatientResponseDTO patient = patientRepository.findById(id).map(patientMapper::toResponseDTO)
+            PatientResponseDTO patient = patientRepository.findById(id).filter(p -> accessPolicy.canSeePatient(p.getId())).map(patientMapper::toResponseDTO)
                     .orElseThrow(() -> new IllegalArgumentException("Paciente no encontrado con ID: " + id));
 
             // Si ms-security falla lanza SecurityServiceException, que GlobalExceptionHandler traduce a 503
@@ -115,7 +127,7 @@ public class    PatientService {
     @Transactional(readOnly = true)
     public ApiResponse<PatientResponseDTO> findByDocument(String document) {
         try {
-            PatientResponseDTO patient = patientRepository.findByDocument(document)
+            PatientResponseDTO patient = patientRepository.findByDocument(document).filter(p -> accessPolicy.canSeePatient(p.getId()))
                     .map(patientMapper::toResponseDTO)
                     .orElseThrow(() -> new IllegalArgumentException("No se encontro paciente con el documento: " + document));
 
@@ -133,7 +145,7 @@ public class    PatientService {
     @Transactional(readOnly = true)
     public ApiResponse<PatientResponseDTO> findByUserId(String userId) {
         try {
-            PatientResponseDTO patient = patientRepository.findByUserId(userId)
+            PatientResponseDTO patient = patientRepository.findByUserId(userId).filter(p -> accessPolicy.canSeePatient(p.getId()))
                     .map(patientMapper::toResponseDTO)
                     .orElseThrow(() -> new IllegalArgumentException("No se encontro paciente con el userId: " + userId));
 
@@ -186,6 +198,8 @@ public class    PatientService {
 
             Patient saved = patientRepository.save(patientMapper.toEntity(patientCreateDTO));
 
+            // El usuario pasa a ser paciente: su Actor en caché ya no sirve (ADR-014)
+            actorDirectory.evict(patientCreateDTO.getUserId());
             // Último paso: si falla, lanza SecurityServiceException y se revierte el guardado
             this.identityProvider.assignDefaultRole(patientCreateDTO.getUserId(), "patient");
 
@@ -211,7 +225,7 @@ public class    PatientService {
                 return ApiResponse.error("El DTO no puede ser nulo");
             }
 
-            Patient patient = patientRepository.findById(id)
+            Patient patient = patientRepository.findById(id).filter(p -> accessPolicy.canSeePatient(p.getId()))
                     .orElseThrow(() -> new IllegalArgumentException("Paciente no encontrado con ID: " + id));
 
             // Validar que no exista otro paciente con el mismo documento
@@ -246,7 +260,7 @@ public class    PatientService {
     @Transactional
     public ApiResponse<Void> delete(Integer id) {
         try {
-            Patient patient = patientRepository.findById(id)
+            Patient patient = patientRepository.findById(id).filter(p -> accessPolicy.canSeePatient(p.getId()))
                     .orElseThrow(() -> new IllegalArgumentException("Paciente no encontrado con ID: " + id));
 
             // 1. Desvincular en bloque todas las imágenes médicas ligadas a los
@@ -258,6 +272,7 @@ public class    PatientService {
             //    Patient.clinicalRecords tiene cascade = ALL + orphanRemoval = true,
             //    por lo que JPA elimina los ClinicalRecord automáticamente.
             patientRepository.delete(patient);
+            actorDirectory.evict(patient.getUserId());
 
             return ApiResponse.success("Paciente eliminado exitosamente");
 
@@ -270,4 +285,15 @@ public class    PatientService {
         }
     }
 
+    // ADR-014: un paciente solo se ve a sí mismo (listados y búsquedas devuelven a lo sumo su propio registro)
+    private PageResult<Patient> selfPage(Integer patientId, PageQuery query, Predicate<Patient> matches) {
+        Optional<Patient> self = patientRepository.findById(patientId).filter(matches);
+        long total = self.isPresent() ? 1 : 0;
+        List<Patient> content = query.page() == 0 ? self.stream().toList() : List.of();
+        return new PageResult<>(content, query.page(), query.size(), total, (int) total, true);
+    }
+
+    private static boolean containsIgnoreCase(String value, String query) {
+        return value != null && query != null && value.toLowerCase().contains(query.toLowerCase());
+    }
 }

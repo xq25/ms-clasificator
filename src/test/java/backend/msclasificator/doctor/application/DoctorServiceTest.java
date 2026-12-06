@@ -31,6 +31,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 
 import java.util.List;
 import java.util.Optional;
+import backend.msclasificator.identity.application.ActorDirectory;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -50,6 +51,7 @@ class DoctorServiceTest {
     @Mock private ImageClassificationRepository imageClassificationRepository;
     @Mock private IdentityProvider identityProvider;
 
+    @Mock private ActorDirectory actorDirectory;
     @InjectMocks private DoctorService service;
 
     private static final String USER_ID = "doc-1";

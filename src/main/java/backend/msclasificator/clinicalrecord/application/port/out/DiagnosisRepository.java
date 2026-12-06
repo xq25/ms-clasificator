@@ -20,4 +20,9 @@ public interface DiagnosisRepository {
     Diagnosis save(Diagnosis diagnosis);
 
     void delete(Diagnosis diagnosis);
+
+    // ADR-014: los de las historias de un paciente (alcance del actor paciente)
+    PageResult<Diagnosis> findByPatientId(Integer patientId, PageQuery query);
+
+    long countByPatientId(Integer patientId);
 }

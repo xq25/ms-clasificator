@@ -83,7 +83,7 @@
 }
 ```
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -129,7 +129,7 @@
 
 - `Error al buscar doctores por código: {message}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -150,7 +150,7 @@
 }
 ```
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -190,7 +190,7 @@
 
 **`503`:** ms-security no responde o responde incompleto (mensaje propio del servicio de identidad).
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -229,7 +229,7 @@
 
 **`503`:** ms-security no responde o responde incompleto (mensaje propio del servicio de identidad).
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -268,7 +268,7 @@
 
 **`503`:** ms-security no responde o responde incompleto (mensaje propio del servicio de identidad).
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -338,7 +338,7 @@
 
 **`503`:** ms-security no responde o responde incompleto (mensaje propio del servicio de identidad).
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -405,7 +405,7 @@
 - `Ya existe un doctor con el código: {code}. El código debe ser único.`
 - `Doctor no encontrado con ID: {id}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -437,7 +437,7 @@
 - `Error al eliminar doctor: {message}`
 - `Doctor no encontrado con ID: {id}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -481,7 +481,7 @@
 }
 ```
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -528,7 +528,7 @@
 
 - `Error al buscar áreas de evaluación por nombre: {message}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -575,7 +575,7 @@
 
 - `Error al buscar áreas de evaluación por código: {message}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -596,7 +596,7 @@
 }
 ```
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -630,7 +630,7 @@
 
 - `Area de Evaluacion no encontrado con ID: {id}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -697,7 +697,7 @@
 - `Ya existe un área de evaluación con el nombre: {name}`
 - `Ya existe un área de evaluación con el código: {codeArea}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -769,7 +769,7 @@
 - `Ya existe un área de evaluación con el código: {codeArea}`
 - `Área de evaluación no encontrada con ID: {id}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -801,7 +801,7 @@
 - `Error al eliminar área de evaluación: {message}`
 - `Área de evaluación no encontrada con ID: {id}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -844,7 +844,7 @@
 }
 ```
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -865,7 +865,7 @@
 }
 ```
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -907,7 +907,7 @@
 
 - `Relación DoctorArea no encontrada con ID: {id}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -944,7 +944,7 @@ Otros mensajes de éxito posibles: `Relaciones encontradas exitosamente`
 
 - `No se encontro un doctor con id : {doctorId}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -981,7 +981,7 @@ Otros mensajes de éxito posibles: `Relaciones encontradas exitosamente`
 
 - `No se encontro un area de evaluacion con id : {evaluationAreaId}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -1054,7 +1054,7 @@ Otros mensajes de éxito posibles: `Relaciones encontradas exitosamente`
 - `Doctor no encontrado con ID: {doctorId}`
 - `Área de evaluación no encontrada con ID: {evaluationAreaId}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -1082,7 +1082,7 @@ Otros mensajes de éxito posibles: `Relaciones encontradas exitosamente`
 
 - `Relación DoctorArea no encontrada con ID: {id}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -1112,6 +1112,6 @@ Otros mensajes de éxito posibles: `Relaciones encontradas exitosamente`
 - `No existe relación entre este doctor y esta área de evaluación`
 - `Error al disociar doctor del área de evaluación: {message}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---

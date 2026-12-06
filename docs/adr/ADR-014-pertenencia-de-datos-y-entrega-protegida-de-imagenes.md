@@ -1,6 +1,6 @@
 # ADR-014: Pertenencia de los datos clínicos y entrega protegida de imágenes
 
-- **Estado:** Aceptado (2026-12-05; implementación en 5 fases)
+- **Estado:** Aceptado (2026-12-05; implementación en 5 fases, todas hechas al 2026-12-06)
 - **Fecha:** 2026-12-05
 - **Área:** Seguridad / Arquitectura
 - **Extiende:** [ADR-012](ADR-012-puertos-hacia-servicios-externos.md) (puertos de identidad y almacenamiento) y [ADR-009](ADR-009-errores-de-servicios-externos.md) (errores de ms-security).
@@ -90,6 +90,27 @@ ms-security sigue decidiendo **qué acción** puede hacer un rol. ms-clasificato
 | 4 | `appSecureImage`, contadores con el endpoint de conteo | demo-angular-nuevo |
 
 Cada fase entra por PR (ADR-006). Las fases 2 y 3 llevan pruebas por regla (ADR-008).
+
+### Estado de implementación
+
+| Fase | Estado |
+|---|---|
+| 0 | Hecha (PR #2 de `xq25/Contenerizacion`) |
+| 1 | Hecha: ms-security PR #12; ms-clasificator rama `feat/pertenencia-de-datos` |
+| 2 | Hecha: rama `feat/pertenencia-de-datos` |
+| 3 | Hecha (PR #68) |
+| 4 | Hecha en `demo-angular-nuevo` |
+
+### Decisiones de implementación (fases 1 y 2, 2026-12-06)
+
+- **Dónde vive:** `identity` (ADR-001). `Actor` en `identity/domain`; puerto `CurrentActor` (los servicios no importan Spring Web, ADR-012) con adaptador `RequestCurrentActor`, que lee el atributo que deja el `SecurityInterceptor`; `ActorDirectory` (caché `ConcurrentHashMap` de 5 min, sin librerías); `AccessPolicy` en `identity/application`.
+- **Sin petición = sistema:** los endpoints internos (`/api/public/**`) no pasan por el interceptor y corren como `Actor.SYSTEM`, sin reglas.
+- **Doctor y paciente por vínculo, no por rol:** es doctor quien tiene fila en `doctors` con su `userId` (ídem paciente). De los roles solo se usa `admin`.
+- **Caché:** las altas y bajas de doctores y pacientes invalidan la entrada del usuario, para que el vínculo nuevo se vea en la siguiente petición.
+- **Códigos del filtro:** sin token o token inválido (`userId: null`) → `401`; token válido sin permiso de ruta → `403`; ms-security caído o respuesta ilegible → `503` (ADR-009). Antes: `403`, `403` y `401`.
+- **`doctorId` en `POST /api/image-diagnostics`:** se mantiene. Un doctor que envía otro id recibe "Doctor no encontrado con ID"; solo `admin` clasifica en nombre de otro doctor.
+- **Rutas nuevas:** `GET /api/medical-images/undianosed/doctor/me/image-type/{t}` y `/count`.
+- **Imagen sin historia clínica:** solo la ven admin y doctores.
 
 ## Alternativas consideradas
 

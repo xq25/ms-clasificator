@@ -23,9 +23,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import backend.msclasificator.identity.application.AccessPolicy;
 
 @Service
 public class ClassificationDiagnosisService {
+
+    @Autowired
+    private AccessPolicy accessPolicy;
 
     @Autowired
     private ClassificationDiagnosisRepository repository;
@@ -47,7 +51,7 @@ public class ClassificationDiagnosisService {
 
     @Transactional(readOnly = true)
     public ApiResponse<PagedResponse<ClassificationDiagnosisSummaryDTO>> findAll(PageRequestDTO pageRequest) {
-        PageResult<ClassificationDiagnosisSummaryDTO> page = repository.findAll(pageRequest.toPageQuery())
+        PageResult<ClassificationDiagnosisSummaryDTO> page = accessPolicy.classificationsPage(pageRequest.toPageQuery(), repository::findAll)
                 .map(mapper::toSummaryDTO);
 
         return ApiResponse.success(
@@ -65,7 +69,7 @@ public class ClassificationDiagnosisService {
 
     @Transactional(readOnly = true)
     public ApiResponse<Long> count() {
-        return ApiResponse.success(repository.count(), "Total de diagnósticos de imágenes");
+        return ApiResponse.success(accessPolicy.classificationsCount(repository::count), "Total de diagnósticos de imágenes");
     }
 
     /**
@@ -76,6 +80,7 @@ public class ClassificationDiagnosisService {
 
         try {
             ClassificationDiagnosisResponseDTO diagnostic = repository.findById(id)
+                    .filter(d -> accessPolicy.canSeeClassifications())
                     .map(mapper::toResponseDTO)
                     .orElseThrow(() -> new IllegalArgumentException("Diagnóstico de imagen no encontrado con ID: " + id));
 
@@ -89,7 +94,7 @@ public class ClassificationDiagnosisService {
     @Transactional(readOnly = true)
     public ApiResponse<PagedResponse<ClassificationDiagnosisSummaryDTO>> findByImageDiagnosticId(Integer imageDiagnosticId, PageRequestDTO pageRequest) {
         try {
-            if (!imageDiagnosticRepository.existsById(imageDiagnosticId)) {
+            if (!imageDiagnosticRepository.existsById(imageDiagnosticId) || !accessPolicy.canSeeClassifications()) {
                 return ApiResponse.error("ImageClassification no encontrado con ID: " + imageDiagnosticId);
             }
 
@@ -125,6 +130,8 @@ public class ClassificationDiagnosisService {
 
             // Validamos que exista el diagnostico de imagen
             ImageClassification imageDiagnostic = imageDiagnosticRepository.findById(dto.getImageDiagnosticId())
+                    // ADR-014: solo el autor de la clasificación (o admin) le agrega sub-diagnósticos
+                    .filter(c -> accessPolicy.canActAs(c.getDoctor()))
                     .orElseThrow(() -> new IllegalArgumentException("ImageClassification no encontrado con ID: " + dto.getImageDiagnosticId()));
 
             // Las clasificaciones de una imagen retirada quedan congeladas (ADR-013)
@@ -197,6 +204,8 @@ public class ClassificationDiagnosisService {
     public ApiResponse<Void> delete(Integer id) {
         try {
             ClassificationDiagnosis entity = repository.findById(id)
+                    // ADR-014: solo el autor de la clasificación (o admin) borra sus sub-diagnósticos
+                    .filter(e -> e.getImageDiagnostic() == null || accessPolicy.canActAs(e.getImageDiagnostic().getDoctor()))
                     .orElseThrow(() -> new IllegalArgumentException("Diagnóstico de imagen no encontrado con ID: " + id));
 
             // Las clasificaciones de una imagen retirada quedan congeladas (ADR-013)

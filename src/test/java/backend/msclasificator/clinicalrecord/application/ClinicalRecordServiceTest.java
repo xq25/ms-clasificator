@@ -30,6 +30,9 @@ import org.springframework.dao.DataIntegrityViolationException;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import backend.msclasificator.identity.application.AccessPolicy;
+import backend.msclasificator.identity.domain.Actor;
+import org.mockito.Spy;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -50,6 +53,9 @@ class ClinicalRecordServiceTest {
     @Mock private MedicalImageRepository medicalImageRepository;
     @Mock private ClinicalRecordMapper mapper;
 
+    // ADR-014: actor de sistema (sin reglas de pertenencia); las reglas se prueban en AccessPolicyTest
+    private Actor actor = Actor.SYSTEM;
+    @Spy private AccessPolicy accessPolicy = new AccessPolicy(() -> actor, null);
     @InjectMocks private ClinicalRecordService service;
 
     private Patient patient;
@@ -405,6 +411,40 @@ class ClinicalRecordServiceTest {
             assertThat(r.isSuccess()).isTrue();
             assertThat(r.getMessage()).isEqualTo("Paciente del registro médico cambiado exitosamente");
             assertThat(record.getPatient()).isSameAs(otro);
+        }
+    }
+
+    @Nested
+    @DisplayName("pertenencia (ADR-014)")
+    class Pertenencia {
+
+        @Test
+        @DisplayName("paciente: la historia de otro paciente responde no encontrada")
+        void ajena() {
+            actor = Actor.user("u-pac", java.util.Set.of("Patient"), null, 7);
+            when(clinicalRecordRepository.findById(15)).thenReturn(java.util.Optional.of(backend.msclasificator.clinicalrecord.domain.ClinicalRecord.builder().id(15).patient(backend.msclasificator.patient.domain.Patient.builder().id(8).build()).build()));
+
+            assertThat(service.findById(15).getMessage()).isEqualTo("Clinical Record no encontrado con ID: 15");
+        }
+
+        @Test
+        @DisplayName("paciente: el listado general trae solo sus historias")
+        void listado() {
+            actor = Actor.user("u-pac", java.util.Set.of("Patient"), null, 7);
+            when(clinicalRecordRepository.findByPatientId(org.mockito.ArgumentMatchers.eq(7), any()))
+                    .thenReturn(new backend.msclasificator.shared.application.PageResult<>(java.util.List.of(), 0, 10, 0, 0, true));
+
+            assertThat(service.findAll(new PageRequestDTO()).isSuccess()).isTrue();
+            verify(clinicalRecordRepository, never()).findAll(any());
+        }
+
+        @Test
+        @DisplayName("paciente: historias de otro paciente por patientId responde paciente no encontrado")
+        void porPacienteAjeno() {
+            actor = Actor.user("u-pac", java.util.Set.of("Patient"), null, 7);
+            when(patientRepository.existsById(8)).thenReturn(true);
+
+            assertThat(service.findByPatientId(8, new PageRequestDTO()).getMessage()).isEqualTo("Paciente no encontrado con ID: 8");
         }
     }
 }

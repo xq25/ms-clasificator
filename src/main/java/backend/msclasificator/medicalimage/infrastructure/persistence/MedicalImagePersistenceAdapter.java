@@ -73,4 +73,19 @@ class MedicalImagePersistenceAdapter implements MedicalImageRepository {
     public MedicalImage save(MedicalImage medicalImage) {
         return jpa.save(medicalImage);
     }
+
+    @Override
+    public PageResult<MedicalImage> findByPatientId(Integer patientId, PageQuery query) {
+        return PageMapper.toResult(jpa.findByClinicalRecordPatientIdAndActiveTrue(patientId, PageMapper.toPageable(query)));
+    }
+
+    @Override
+    public PageResult<MedicalImage> findByMedicalImageTypeIdAndPatientId(Integer medicalImageTypeId, Integer patientId, PageQuery query) {
+        return PageMapper.toResult(jpa.findByMedicalImageTypeIdAndClinicalRecordPatientIdAndActiveTrue(medicalImageTypeId, patientId, PageMapper.toPageable(query)));
+    }
+
+    @Override
+    public long countByPatientId(Integer patientId) {
+        return jpa.countByClinicalRecordPatientIdAndActiveTrue(patientId);
+    }
 }

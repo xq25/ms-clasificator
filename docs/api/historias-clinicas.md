@@ -91,7 +91,7 @@
 }
 ```
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -112,7 +112,7 @@
 }
 ```
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -148,7 +148,7 @@
 - `Error al obtener registro médico: {message}`
 - `Clinical Record no encontrado con ID: {id}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -195,7 +195,7 @@
 - `Paciente no encontrado con ID: {patientId}`
 - `Error al listar registros médicos: {message}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -266,7 +266,7 @@
 - `La fecha de la visita no puede ser superior a la fecha actual`
 - `Error al crear registro médico: {message}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -339,7 +339,7 @@
 - `Error al actualizar registro médico: {message}`
 - `Clinical Record no encontrado con ID: {id}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -370,7 +370,7 @@
 - `Error al eliminar registro médico: {message}`
 - `Clinical Record no encontrado con ID: {id}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -425,7 +425,7 @@
 - `Paciente no encontrado con ID: {newPatientId}`
 - `El paciente nuevo no puede ser el mismo que el paciente actual`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -472,7 +472,7 @@
 }
 ```
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -493,7 +493,7 @@
 }
 ```
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -535,7 +535,7 @@
 
 - `Diagnosis no encontrado con ID: {id}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -585,7 +585,7 @@
 
 - `Clinical Record no encontrado con ID: {clinicalRecordId}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -658,7 +658,7 @@
 - `Clinical Record no encontrado con ID: {clinicalRecordId}`
 - `Medical Diagnostic no encontrado con ID: {medicalDiagnosticId}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -687,7 +687,7 @@
 - `Violacion a integridad de la base de datos: {message}`
 - `Diagnosis no encontrado con ID: {id}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -731,7 +731,7 @@
 }
 ```
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -752,7 +752,7 @@
 }
 ```
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -791,7 +791,7 @@
 
 - `Patient Datum no encontrado con ID: {id}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -834,7 +834,7 @@ Otros mensajes de éxito posibles: `Patient Datum encontrados exitosamente para 
 
 - `No se encontre un clinicalRecord con id : {clinicalRecordId}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -872,7 +872,7 @@ Otros mensajes de éxito posibles: `Patient Datum encontrados exitosamente para 
 
 - `No se encontre un primitiveDatum con id : {primitiveDatumId}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -944,7 +944,7 @@ Otros mensajes de éxito posibles: `Patient Datum encontrados exitosamente para 
 - `Clinical Record no encontrado con ID: {clinicalRecordId}`
 - `Primitive Datum no encontrado con ID: {primitiveDatumId}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -1014,7 +1014,7 @@ Otros mensajes de éxito posibles: `Patient Datum encontrados exitosamente para 
 - `El DTO no puede ser nulo`
 - `Patient Datum no encontrado con ID: {id}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -1043,7 +1043,7 @@ Otros mensajes de éxito posibles: `Patient Datum encontrados exitosamente para 
 - `Violacion a integridad de la base de datos: {message}`
 - `Patient Datum no encontrado con ID: {id}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -1091,7 +1091,7 @@ Otros mensajes de éxito posibles: `Patient Datum encontrados exitosamente para 
 
 - `Error al listar datos primitivos: {message}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -1112,7 +1112,7 @@ Otros mensajes de éxito posibles: `Patient Datum encontrados exitosamente para 
 }
 ```
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -1147,7 +1147,7 @@ Otros mensajes de éxito posibles: `Patient Datum encontrados exitosamente para 
 - `Error al buscar dato primitivo: {message}`
 - `Dato primitivo no encontrado con ID: {id}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -1216,7 +1216,7 @@ Otros mensajes de éxito posibles: `Patient Datum encontrados exitosamente para 
 - `Violacion a integridad de la base de datos: {message}`
 - `Error al crear dato primitivo: {message}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -1292,7 +1292,7 @@ Otros mensajes de éxito posibles: `Patient Datum encontrados exitosamente para 
 - `Error al actualizar dato primitivo: {message}`
 - `Dato primitivo no encontrado con ID: {id}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -1324,6 +1324,6 @@ Otros mensajes de éxito posibles: `Patient Datum encontrados exitosamente para 
 - `Error al eliminar dato primitivo: {message}`
 - `Dato primitivo no encontrado con ID: {id}`
 
-**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---

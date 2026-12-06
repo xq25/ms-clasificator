@@ -30,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Duration;
 import java.util.List;
 import java.util.Set;
+import backend.msclasificator.identity.application.AccessPolicy;
 
 @Slf4j
 @Service
@@ -42,6 +43,9 @@ public class MedicalImageService {
     private final ClinicalRecordRepository clinicalRecordRepository;
     private final ImageStorage imageStorage;
     private final MedicalImageMapper medicalImgMapper;
+    private final AccessPolicy accessPolicy;
+
+    static final String NO_CURRENT_DOCTOR = "Doctor no encontrado para el usuario actual";
 
     private static final String DEFAULT_FOLDER = "diagnostics";
 
@@ -78,7 +82,7 @@ public class MedicalImageService {
 
             ClinicalRecord clinicalRecord = null;
             if (dto.getClinicalRecordId() != null) {
-                clinicalRecord = clinicalRecordRepository.findById(dto.getClinicalRecordId())
+                clinicalRecord = clinicalRecordRepository.findById(dto.getClinicalRecordId()).filter(accessPolicy::canSeeClinicalRecord)
                         .orElseThrow(() -> new IllegalArgumentException(
                                 "Clinical record no encontrado con ID: " + dto.getClinicalRecordId()
                         ));
@@ -124,7 +128,7 @@ public class MedicalImageService {
     // LECTURAS
     @Transactional(readOnly = true)
     public ApiResponse<PagedResponse<MedicalImageSummaryDTO>> findAll(PageRequestDTO pageRequest) {
-        PageResult<MedicalImageSummaryDTO> page = medicalImgRepository.findAll(pageRequest.toPageQuery())
+        PageResult<MedicalImageSummaryDTO> page = accessPolicy.scopedPage(pageRequest.toPageQuery(), medicalImgRepository::findAll, medicalImgRepository::findByPatientId)
                 .map(medicalImgMapper::toSummaryDTO);
 
         return ApiResponse.success(
@@ -142,14 +146,14 @@ public class MedicalImageService {
 
     @Transactional(readOnly = true)
     public ApiResponse<Long> count() {
-        return ApiResponse.success(medicalImgRepository.count(), "Total de imágenes médicas");
+        return ApiResponse.success(accessPolicy.scopedCount(medicalImgRepository::count, medicalImgRepository::countByPatientId), "Total de imágenes médicas");
     }
 
     @Transactional(readOnly = true)
     public ApiResponse<MedicalImageResponseDTO> findById(Integer id) {
         try {
             // Por id también se ve una imagen retirada, marcada con active=false (ADR-013)
-            MedicalImageResponseDTO img = medicalImgRepository.findByIdIncludingRetired(id)
+            MedicalImageResponseDTO img = medicalImgRepository.findByIdIncludingRetired(id).filter(accessPolicy::canSeeImage)
                     .map(medicalImgMapper::toResponseDTO)
                     .orElseThrow(() -> new IllegalArgumentException("Imagen médica no encontrada con ID: " + id));
             return ApiResponse.success(img, "Imagen médica obtenida exitosamente");
@@ -166,8 +170,8 @@ public class MedicalImageService {
                 return ApiResponse.error("No se encontró el tipo de imagen médica con ID: " + medicalImageTypeId);
             }
 
-            PageResult<MedicalImageResponseDTO> page = medicalImgRepository
-                    .findByMedicalImageTypeId(medicalImageTypeId, pageRequest.toPageQuery())
+            PageResult<MedicalImageResponseDTO> page = accessPolicy.scopedPage(pageRequest.toPageQuery(), q -> medicalImgRepository.findByMedicalImageTypeId(medicalImageTypeId, q),
+                            (patientId, q) -> medicalImgRepository.findByMedicalImageTypeIdAndPatientId(medicalImageTypeId, patientId, q))
                     .map(medicalImgMapper::toResponseDTO);
 
             return ApiResponse.success(
@@ -189,7 +193,7 @@ public class MedicalImageService {
     @Transactional(readOnly = true)
     public ApiResponse<PagedResponse<MedicalImageSummaryDTO>> findByClinicalRecord(Integer clinicalRecordId, PageRequestDTO pageRequest) {
         try {
-            if (!clinicalRecordRepository.existsById(clinicalRecordId)) {
+            if (!clinicalRecordRepository.existsById(clinicalRecordId) || !accessPolicy.canSeeClinicalRecordId(clinicalRecordId)) {
                 return ApiResponse.error("No se encontró el registro clínico con ID: " + clinicalRecordId);
             }
 
@@ -218,6 +222,10 @@ public class MedicalImageService {
     @Transactional(readOnly = true)
     public ApiResponse<List<MedicalImageResponseDTO>> findUndiagnosedByDoctorAndMedicalImageType(Integer doctorId, Integer medicalImageTypeId) {
         try {
+            // ADR-014: un doctor solo ve su propia cola; otro id se responde como inexistente
+            if (!accessPolicy.canActAsDoctor(doctorId)) {
+                return ApiResponse.error("Doctor no encontrado con ID: " + doctorId);
+            }
             if(!medicalImageTypeRepository.existsById(medicalImageTypeId)){
                 return ApiResponse.error("No se encontró el tipo de imagen médica con ID: " + medicalImageTypeId);
             }
@@ -260,6 +268,10 @@ public class MedicalImageService {
     // Tamaño de la cola del doctor, sin descargarla (contadores del front)
     @Transactional(readOnly = true)
     public ApiResponse<Long> countUndiagnosedByDoctorAndMedicalImageType(Integer doctorId, Integer medicalImageTypeId) {
+        // ADR-014: un doctor solo ve su propia cola; otro id se responde como inexistente
+        if (!accessPolicy.canActAsDoctor(doctorId)) {
+            return ApiResponse.error("Doctor no encontrado con ID: " + doctorId);
+        }
         if (!medicalImageTypeRepository.existsById(medicalImageTypeId)) {
             return ApiResponse.error("No se encontró el tipo de imagen médica con ID: " + medicalImageTypeId);
         }
@@ -267,8 +279,23 @@ public class MedicalImageService {
         return ApiResponse.success(pendientes, "Imágenes médicas pendientes de clasificar");
     }
 
+    // ADR-014: cola y conteo del doctor que hace la petición (rutas doctor/me)
+    @Transactional(readOnly = true)
+    public ApiResponse<List<MedicalImageResponseDTO>> findUndiagnosedForCurrentDoctor(Integer medicalImageTypeId) {
+        return accessPolicy.currentDoctorId()
+                .map(doctorId -> findUndiagnosedByDoctorAndMedicalImageType(doctorId, medicalImageTypeId))
+                .orElseGet(() -> ApiResponse.error(NO_CURRENT_DOCTOR));
+    }
+
+    @Transactional(readOnly = true)
+    public ApiResponse<Long> countUndiagnosedForCurrentDoctor(Integer medicalImageTypeId) {
+        return accessPolicy.currentDoctorId()
+                .map(doctorId -> countUndiagnosedByDoctorAndMedicalImageType(doctorId, medicalImageTypeId))
+                .orElseGet(() -> ApiResponse.error(NO_CURRENT_DOCTOR));
+    }
+
     private MedicalImage findIncludingRetired(Integer id) {
-        return medicalImgRepository.findByIdIncludingRetired(id)
+        return medicalImgRepository.findByIdIncludingRetired(id).filter(accessPolicy::canSeeImage)
                 .orElseThrow(() -> new IllegalArgumentException("Imagen médica no encontrada con ID: " + id));
     }
 
@@ -277,7 +304,7 @@ public class MedicalImageService {
     @Transactional
     public ApiResponse<Void> delete(Integer id) {
         try {
-            MedicalImage img = medicalImgRepository.findById(id)
+            MedicalImage img = medicalImgRepository.findById(id).filter(accessPolicy::canSeeImage)
                     .orElseThrow(() -> new IllegalArgumentException("Imagen médica no encontrada con ID: " + id));
 
             long clasificaciones = imageDiagnosticRepository.countByMedicalImageId(id);

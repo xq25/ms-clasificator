@@ -73,7 +73,8 @@ Cada entidad sigue el patrón: `Model`, `CreateDTO`, `UpdateDTO`, `ResponseDTO`,
 ---
 
 ## Seguridad (inter-servicios)
-- Cada request pasa por **SecurityInterceptor** que llama a `ms-security` en `/api/public/security/permissions-validation` con el JWT del cliente.
+- Cada request pasa por **SecurityInterceptor**, que llama a `ms-security` en `/api/public/security/authorize` con el JWT del cliente y deja un **`Actor`** en la petición (userId, roles, doctorId, patientId; ADR-014). Sin token o token inválido → 401; sin permiso de ruta → 403; ms-security caído → 503.
+- **Pertenencia de datos (ADR-014):** los servicios aplican `identity/application/AccessPolicy` (lee el actor por el puerto `CurrentActor`). Solo `admin` ve todo; el doctor ve todos los pacientes, pero la cola y las clasificaciones que crea/borra son solo suyas; el paciente ve solo lo suyo; un dato ajeno responde el mismo "… no encontrado con ID". Sin petición (endpoints `/api/public/**`) el actor es `Actor.SYSTEM`. Los tests de servicios usan `@Spy AccessPolicy` con `Actor.SYSTEM`.
 - Las llamadas internas al ms-security usan un header `secretKey` (valor en `ms.secret.key`).
 - Al crear Doctor o Patient, se llama a ms-security para verificar que el `userId` exista y asignarle el rol por defecto (`patient` / `doctor`).
 
@@ -106,7 +107,7 @@ Catálogos que carga `02-data.sql`:
 - Respuesta estándar: `ApiResponse<T>` con `success`, `data` y `message`, también en los errores del `GlobalExceptionHandler` y del `SecurityInterceptor`. Errores de formato de la petición: `400` (cuerpo, parámetros, `sortBy`), `404` (ruta), `405` (método), `413` (archivo), `415` (`Content-Type`) — bugs #24 y #25.
 - Paginación: `PageRequestDTO.toPageQuery()` → puerto devuelve `PageResult<T>` → `PagedResponse<T>` (ADR-007).
 - Mappers manuales (sin MapStruct): un Mapper por entidad en `<feature>/api/mapper/`.
-- Tests (ADR-008): unitarios de servicios con JUnit 5 + Mockito (sin Spring ni BD), de **caracterización** (fijan el comportamiento actual; bugs marcados `BUG CONOCIDO`). En `src/test/java/.../<feature>/application/<Servicio>Test.java`. Ejecutar: `mvnw test -Dtest='*ServiceTest,*ControllerTest,*ProviderTest' -Dsurefire.failIfNoSpecifiedTests=false`. Cubierto: `dataset`, `clinicalrecord` (4 servicios), `diagnosiscatalog`, `doctor` (3 servicios), `PatientService`, el adaptador `MsSecurityIdentityProvider`, `identity` (`InternalController` registro, `InternalService`), `classification` (2 servicios) y `medicalimage` (2 servicios): todos los servicios. `contextLoads` requiere MySQL + MinIO.
+- Tests (ADR-008): unitarios de servicios con JUnit 5 + Mockito (sin Spring ni BD), de **caracterización** (fijan el comportamiento actual; bugs marcados `BUG CONOCIDO`). En `src/test/java/.../<feature>/application/<Servicio>Test.java`. Ejecutar: `mvnw test -Dtest='*ServiceTest,*ControllerTest,*ProviderTest,*PolicyTest,*DirectoryTest,*InterceptorTest' -Dsurefire.failIfNoSpecifiedTests=false`. Cubierto: `dataset`, `clinicalrecord` (4 servicios), `diagnosiscatalog`, `doctor` (3 servicios), `PatientService`, el adaptador `MsSecurityIdentityProvider`, `identity` (`InternalController` registro, `InternalService`), `classification` (2 servicios) y `medicalimage` (2 servicios): todos los servicios. `contextLoads` requiere MySQL + MinIO.
 - Bugs detectados y pendientes de decisión: [`docs/bugs-conocidos.md`](docs/bugs-conocidos.md). No se corrigen dentro de refactors.
 - Servicios externos (ADR-009): el cliente del servicio externo lanza una excepción propia del feature (p. ej. `SecurityServiceException`) ante fallo o respuesta incompleta; nunca devuelve `null`. El `GlobalExceptionHandler` la traduce a **503**. Los servicios no la capturan; si tienen `catch (Exception)` deben relanzarla antes. Excepción: `InternalController` (endpoints que llama ms-security) la convierte en `false`. Altas de Patient/Doctor: `@Transactional`, guardar y asignar rol como último paso (bug #9).
 - Persistencia (ADR-007): puerto `XRepository` en `application/port/out/`, Spring Data `XJpaRepository` + `XPersistenceAdapter` en `infrastructure/persistence/`. Todos los features migrados. Los métodos del puerto usan el vocabulario de dominio actual; el adaptador traduce a las consultas derivadas JPA (que conservan nombres de campo viejos, ADR-003).
@@ -128,7 +129,7 @@ src/main/java/backend/msclasificator/
 ```
 Regla de dependencia: `api → application → domain`; `infrastructure` implementa puertos de `application`.
 Estado: fase 1 completada (paquetes y nombres). Fase 2 completada: todos los features usan puertos de persistencia; ninguna capa `application` importa `infrastructure` ni Spring Data (ADR-007). Fase 3 completada (ADR-012): `PageRequestDTO.toPageable()` eliminado; puerto `IdentityProvider` hacia ms-security (adaptador `identity/infrastructure/http/MsSecurityIdentityProvider`); puerto `ImageStorage` con `ImageFile` (`MultipartFile` solo en `api`; la validación de tipo y tamaño vive en `MedicalImageService`). Ninguna capa `application` importa Spring Web ni Spring Data.
-ADR-014 (pertenencia de datos e imágenes protegidas) va por fases: fase 3 (`/content`, `/url`, `/count`) hecha; fase 2 (`AccessPolicy` por actor) y fase 1 (`Actor` vía `authorize` de ms-security) pendientes.
+ADR-014 (pertenencia de datos e imágenes protegidas) implementado: fase 3 (`/content`, `/url`, `/count`), fase 1 (`Actor` vía `authorize`) y fase 2 (`AccessPolicy`, rutas `doctor/me`).
 
 ---
 

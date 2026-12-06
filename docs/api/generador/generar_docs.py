@@ -167,7 +167,9 @@ def service_messages(ep):
     for e in HELPER_ERRORS.get((cls, mname), []):
         if e not in errs:
             errs.append(e)
-    errs = [e for e in errs if e not in NOT_ERRORS.get((cls, mname), [])]
+    errs = [e for e in errs if e not in NOT_ERRORS.get((cls, mname), []) and not e.startswith('{nO_')]
+    if (cls, mname) in DELEGATES:
+        errs, succ = DELEGATES[(cls, mname)]
     return errs, succ
 
 
@@ -177,6 +179,15 @@ HELPER_ERRORS = {
 }
 NOT_ERRORS = {
     ('MedicalImageService', 'countUndiagnosedByDoctorAndMedicalImageType'): ['Imagen médica no encontrada con ID: {id}'],
+    ('MedicalImageService', 'countUndiagnosedForCurrentDoctor'): ['Imagen médica no encontrada con ID: {id}'],
+}
+# Métodos que delegan en otro (rutas doctor/me, ADR-014): mensajes completos
+_TIPO = 'No se encontró el tipo de imagen médica con ID: {medicalImageTypeId}'
+DELEGATES = {
+    ('MedicalImageService', 'findUndiagnosedForCurrentDoctor'):
+        (['Doctor no encontrado para el usuario actual', _TIPO], ['Imágenes médicas no diagnosticadas obtenidas exitosamente']),
+    ('MedicalImageService', 'countUndiagnosedForCurrentDoctor'):
+        (['Doctor no encontrado para el usuario actual', _TIPO], ['Imágenes médicas pendientes de clasificar']),
 }
 
 # ------------------------------------------------------------------ metadatos
@@ -221,6 +232,8 @@ SPECIFIC = {
     'findUndiagnosedByDoctorAndMedicalImageType': 'Cola del doctor: imágenes de un tipo que aún no clasificó',
     'openContent': 'Contenido de la imagen (bytes)', 'temporaryUrl': 'URL temporal firmada (60 s)',
     'countUndiagnosedByDoctorAndMedicalImageType': 'Cola del doctor: cuántas imágenes de un tipo le faltan',
+    'findUndiagnosedForCurrentDoctor': 'Mi cola: imágenes de un tipo que aún no clasifiqué',
+    'countUndiagnosedForCurrentDoctor': 'Mi cola: cuántas imágenes de un tipo me faltan',
     'assignEvaluationArea': 'Asignar área de evaluación', 'removeEvaluationArea': 'Quitar área de evaluación',
     'existRelation': '¿El usuario es doctor o paciente?', 'existRelationWithDoctor': '¿El usuario es doctor?',
     'existRelationWithPatient': '¿El usuario es paciente?', 'existsDoctorInArea': '¿El doctor pertenece al área?',
@@ -231,8 +244,10 @@ NOTES = {
     ('MedicalImageController', 'findById'): 'Devuelve también imágenes retiradas (`active: false`). `imageUrl` es obsoleto y llega `null` (ADR-014): la imagen se pide a `GET /api/medical-images/{id}/content`.',
     ('MedicalImageController', 'openContent'): 'Responde los **bytes** de la imagen (no JSON), con su `Content-Type` y las cabeceras `Cache-Control: no-store, private`, `Content-Disposition: inline` y `X-Content-Type-Options: nosniff`. Pídala con el token (p. ej. `HttpClient` con `responseType: \'blob\'`) y muéstrela con un `blob:`; un `<img src>` directo no envía el token. Sirve también imágenes retiradas. Los errores sí son JSON (`ApiResponse`). Si el almacenamiento falla responde 503.',
     ('MedicalImageController', 'temporaryUrl'): 'Opcional, para casos que necesiten una URL directa (p. ej. un visor externo). La URL deja de servir a los 60 segundos y no se guarda. Prefiera `/content`. Si el almacenamiento falla responde 503.',
-    ('MedicalImageController', 'countUndiagnosedByDoctorAndMedicalImageType'): 'Mismo criterio que la cola, pero devuelve solo el número (para contadores del menú y del panel), sin URLs ni imágenes.',
-    ('MedicalImageController', 'findUndiagnosedByDoctorAndMedicalImageType'): 'Solo imágenes activas del tipo que el doctor no ha clasificado. Es la cola del "Tinder médico".',
+    ('MedicalImageController', 'countUndiagnosedByDoctorAndMedicalImageType'): 'Mismo criterio que la cola, pero devuelve solo el número, sin URLs ni imágenes. Un doctor solo puede pedir el suyo; prefiera la ruta `doctor/me`.',
+    ('MedicalImageController', 'findUndiagnosedByDoctorAndMedicalImageType'): 'Solo imágenes activas del tipo que el doctor no ha clasificado. Es la cola del "Tinder médico". Un doctor solo puede pedir la suya (otro id: "Doctor no encontrado con ID"); admin, la de cualquiera. Prefiera la ruta `doctor/me`.',
+    ('MedicalImageController', 'findUndiagnosedForCurrentDoctor'): 'La cola del doctor que hace la petición (ADR-014). Si el usuario no es doctor: "Doctor no encontrado para el usuario actual".',
+    ('MedicalImageController', 'countUndiagnosedForCurrentDoctor'): 'Conteo de la cola del doctor que hace la petición (ADR-014), para los contadores del menú. Si el usuario no es doctor: "Doctor no encontrado para el usuario actual".',
     ('MedicalImageTypeController', 'delete'): 'Soft delete: retira el tipo (pierde su área). Se rechaza si tiene un dataset activo.',
     ('MedicalImageTypeController', 'findById'): 'Devuelve también tipos retirados (`active: false`).',
     ('MedicalDiagnosticController', 'delete'): 'Soft delete: retira el diagnóstico. Se rechaza con sub-diagnósticos activos, si define categorías activas o si es padre de un dataset activo.',
@@ -241,8 +256,8 @@ NOTES = {
     ('DatasetController', 'delete'): 'Soft delete: retira el dataset y sus categorías. Las clasificaciones se conservan.',
     ('DatasetCategoryController', 'delete'): 'Soft delete: retira la categoría. Su `numValue` nunca se reutiliza.',
     ('CategoryDiagnosticController', 'delete'): 'Soft delete: retira el diagnóstico de la categoría; queda en la definición histórica.',
-    ('ImageClassificationController', 'create'): 'Un deslizamiento = un POST. El tipo de la imagen debe tener dataset activo y área de evaluación; el doctor debe pertenecer a esa área; la categoría debe ser del dataset activo; un doctor clasifica una imagen una sola vez; la imagen no puede estar retirada. La respuesta trae en `diagnostics` la definición de la categoría vigente al deslizar.',
-    ('ImageClassificationController', 'delete'): 'No se puede borrar si la imagen está retirada (clasificación congelada).',
+    ('ImageClassificationController', 'create'): 'Un deslizamiento = un POST. El tipo de la imagen debe tener dataset activo y área de evaluación; el doctor debe pertenecer a esa área; la categoría debe ser del dataset activo; un doctor clasifica una imagen una sola vez; la imagen no puede estar retirada; un doctor solo clasifica con su propio `doctorId` (admin puede hacerlo por otro, ADR-014). La respuesta trae en `diagnostics` la definición de la categoría vigente al deslizar.',
+    ('ImageClassificationController', 'delete'): 'No se puede borrar si la imagen está retirada (clasificación congelada). Un doctor solo borra las suyas (ADR-014).',
     ('ClassificationDiagnosisController', 'create'): 'Detalle opcional: el diagnóstico debe estar en la definición de la categoría vigente al deslizar. No se permite si la imagen está retirada.',
     ('ClassificationDiagnosisController', 'delete'): 'No se permite si la imagen de la clasificación está retirada.',
     ('PatientController', 'create'): 'Verifica el `userId` en ms-security y le asigna el rol `patient` como último paso. Si ms-security falla responde 503 y no se guarda nada.',
@@ -469,7 +484,7 @@ def render_endpoint(ep):
     if mname in ('openContent', 'temporaryUrl', 'uploadImage'):
         out.append('**`503`:** el almacenamiento de imágenes (MinIO/S3) no responde.\n')
     if not public:
-        out.append('**Seguridad:** `401` sin token · `403` token inválido o sin permiso para esta ruta.\n')
+        out.append('**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).\n')
     out.append('---\n')
     return '\n'.join(out)
 

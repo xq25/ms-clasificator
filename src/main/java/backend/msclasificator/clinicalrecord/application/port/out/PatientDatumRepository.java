@@ -25,4 +25,9 @@ public interface PatientDatumRepository {
     PatientDatum save(PatientDatum patientDatum);
 
     void delete(PatientDatum patientDatum);
+
+    // ADR-014: los de las historias de un paciente (alcance del actor paciente)
+    PageResult<PatientDatum> findByPatientId(Integer patientId, PageQuery query);
+
+    long countByPatientId(Integer patientId);
 }
