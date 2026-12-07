@@ -67,6 +67,7 @@ ms-security decide **qué acción** puede hacer cada rol (la ruta). ms-clasifica
 - **Listados y conteos** se filtran: un paciente recibe solo lo suyo y `totalElements` cuenta solo lo suyo; un usuario sin relación clínica recibe listas vacías y conteo `0`.
 - **Una imagen sin historia clínica** solo la ven admin y doctores.
 - **Cola del doctor:** use `GET /api/medical-images/undianosed/doctor/me/image-type/{medicalImageTypeId}` (y `/count`). Con `{doctorId}` sigue funcionando, pero un doctor solo puede pedir la suya: otro id responde `400 "Doctor no encontrado con ID: {doctorId}"`.
+- **Permisos en ms-security:** las rutas `doctor/me` necesitan permisos propios (`me` no coincide con `doctor/?`); hoy un paciente recibe `403` en `/content` porque ese permiso solo lo tienen admin y Doctor. Ver ADR-014, "Requisitos de despliegue en ms-security".
 - **Clasificar** (`POST /api/image-diagnostics`): `doctorId` se mantiene en el cuerpo; un doctor debe enviar el suyo (otro id responde `400 "Doctor no encontrado con ID: {doctorId}"`). Solo admin puede clasificar en nombre de otro doctor. Borrar una clasificación, o crear y borrar sus sub-diagnósticos, solo lo puede hacer su autor (o admin).
 - **Cambios de vínculo:** al dar de alta o borrar un paciente o un doctor, el cambio se ve en la siguiente petición de ese usuario.
 

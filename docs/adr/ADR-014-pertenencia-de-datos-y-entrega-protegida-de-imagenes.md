@@ -95,11 +95,19 @@ Cada fase entra por PR (ADR-006). Las fases 2 y 3 llevan pruebas por regla (ADR-
 
 | Fase | Estado |
 |---|---|
-| 0 | Hecha (PR #2 de `xq25/Contenerizacion`) |
-| 1 | Hecha: ms-security PR #12; ms-clasificator rama `feat/pertenencia-de-datos` |
-| 2 | Hecha: rama `feat/pertenencia-de-datos` |
-| 3 | Hecha (PR #68) |
-| 4 | Hecha en `demo-angular-nuevo` |
+| 0 | Hecha: `xq25/Contenerizacion` PR #2; PR #3 quitó `location /api/minio` de nginx |
+| 1 | Hecha: ms-security PR #12; ms-clasificator PR #69 |
+| 2 | Hecha: ms-clasificator PR #69 |
+| 3 | Hecha: ms-clasificator PR #68 |
+| 4 | Hecha: front (`xq25/Image_Clasificator`) PR #12; PR #13 quitó la transición (fallback a `imageUrl`, conteo por cola y excepción del 404) |
+| Cola por `doctor/me` en el front | Pendiente de fusionar: rama `feat/cola-doctor-me` de `xq25/Image_Clasificator` (probada en local). La cola y los contadores pasan a `undianosed/doctor/me/image-type/{t}` y `/count` |
+
+### Requisitos de despliegue en ms-security
+
+- **Permisos de las rutas `doctor/me`:** `ValidatorsService` de ms-security solo reemplaza por `?` los ids numéricos o de 24 caracteres hexadecimales, así que `me` no coincide con el permiso `doctor/?`. Hay que crear dos permisos (modelo `MedicalImage`) y asignarlos a `admin` y `Doctor`:
+  - `GET /api/medical-images/undianosed/doctor/me/image-type/?`
+  - `GET /api/medical-images/undianosed/doctor/me/image-type/?/count`
+- **`/content` para el paciente (decisión abierta):** hoy `GET /api/medical-images/?/content` está asignado solo a `admin` y `Doctor`. ms-clasificator ya limita al paciente a las imágenes de sus historias, pero sin ese permiso ms-security le responde `403`. Darle acceso o no queda por decidir.
 
 ### Decisiones de implementación (fases 1 y 2, 2026-12-06)
 
