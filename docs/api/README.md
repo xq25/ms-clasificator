@@ -58,7 +58,7 @@ ms-security decide **qué acción** puede hacer cada rol (la ruta). ms-clasifica
 |---|---|---|---|---|
 | Pacientes (detalle, búsquedas por documento o userId, listado, conteo) | todos | todos | solo él | ninguno |
 | Historias clínicas, datos clínicos, diagnósticos clínicos | todos | todos | solo los suyos | ninguno |
-| Imágenes (detalle, `/content`, `/url`, por historia, por tipo, listado, conteo) | todas | todas | solo las de sus historias | ninguna |
+| Imágenes (detalle, `/content`, `/url`, por historia, por tipo, listado, conteo) | todas | todas | solo las de sus historias, incluido su contenido (`/content`) para verlas | ninguna |
 | Cola `undianosed` y su conteo | de cualquier doctor | solo la suya | — | — |
 | Clasificaciones y sub-diagnósticos | todas | consultar todas; crear y borrar solo las suyas | ninguna | ninguna |
 
@@ -67,7 +67,7 @@ ms-security decide **qué acción** puede hacer cada rol (la ruta). ms-clasifica
 - **Listados y conteos** se filtran: un paciente recibe solo lo suyo y `totalElements` cuenta solo lo suyo; un usuario sin relación clínica recibe listas vacías y conteo `0`.
 - **Una imagen sin historia clínica** solo la ven admin y doctores.
 - **Cola del doctor:** use `GET /api/medical-images/undianosed/doctor/me/image-type/{medicalImageTypeId}` (y `/count`). Con `{doctorId}` sigue funcionando, pero un doctor solo puede pedir la suya: otro id responde `400 "Doctor no encontrado con ID: {doctorId}"`.
-- **Permisos en ms-security:** las rutas `doctor/me` necesitan permisos propios (`me` no coincide con `doctor/?`); hoy un paciente recibe `403` en `/content` porque ese permiso solo lo tienen admin y Doctor. Ver ADR-014, "Requisitos de despliegue en ms-security".
+- **Permisos en ms-security:** las rutas `doctor/me` necesitan permisos propios (`me` no coincide con `doctor/?`). El rol `Patient` necesita los permisos de su recorrido "Mis visitas médicas", incluido `GET /api/medical-images/?/content`; la lista completa está en ADR-014, "Requisitos de despliegue en ms-security". Si falta uno, ms-security responde `403`.
 - **Clasificar** (`POST /api/image-diagnostics`): `doctorId` se mantiene en el cuerpo; un doctor debe enviar el suyo (otro id responde `400 "Doctor no encontrado con ID: {doctorId}"`). Solo admin puede clasificar en nombre de otro doctor. Borrar una clasificación, o crear y borrar sus sub-diagnósticos, solo lo puede hacer su autor (o admin).
 - **Cambios de vínculo:** al dar de alta o borrar un paciente o un doctor, el cambio se ve en la siguiente petición de ese usuario.
 
