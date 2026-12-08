@@ -139,9 +139,9 @@ Cada fase entra por PR (ADR-006). Las fases 2 y 3 llevan pruebas por regla (ADR-
 
 ### Escrituras del paciente (2026-12-08)
 
-La prueba del visor mostró que el rol `Patient` tenía en ms-security permisos de escritura (crear y editar visitas, cargar datos) y `AccessPolicy` solo los limitaba a sus propios datos. Se corrigió en las dos capas:
+En la prueba del visor, un usuario que tenía los roles `Patient` y `Doctor` veía los botones de escritura en "Mis visitas médicas". Se sospechó que el rol `Patient` tenía permisos de escritura, pero al revisarlo en ms-security no los tenía: los botones venían de su rol `Doctor` (de los 11 usuarios con `Patient`, 9 también son doctores). Aun así, `AccessPolicy` solo limitaba las escrituras a los datos propios, así que un permiso mal asignado al rol `Patient` habría dejado al paciente modificar su información clínica. Se ajustaron las dos capas:
 
-- **ms-security:** se le quitaron a `Patient` los permisos que no son de su recorrido de consulta.
+- **ms-security:** a `Patient` se le quitaron 8 permisos de lectura que no usa su recorrido (de 25 a 17): quedan las 10 rutas de "Mis visitas médicas" y las de perfil y fotos. Para probar como paciente hay que usar un usuario que solo tenga el rol `Patient`.
 - **ms-clasificator (defensa propia):** `AccessPolicy.requireClinicalWrite()` deja crear, editar o borrar pacientes, historias (incluido `changePatient`), datos clínicos y diagnósticos, y subir o retirar imágenes, solo a `admin`, doctores y `Actor.SYSTEM`. Un paciente o un usuario sin relación clínica recibe `403` "No tiene permiso para modificar datos clínicos" (`ForbiddenActionException`, traducida por el `GlobalExceptionHandler`), aunque ms-security le dé la ruta. La verificación va al inicio del método, antes de cualquier consulta. Las clasificaciones ya estaban limitadas por `canActAsDoctor`.
 - Esto amplía la regla "ms-security decide la acción, ms-clasificator los datos": para los datos clínicos, ms-clasificator también rechaza la acción del paciente.
 
