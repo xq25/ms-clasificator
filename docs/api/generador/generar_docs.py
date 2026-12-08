@@ -484,7 +484,7 @@ def render_endpoint(ep):
     if mname in ('openContent', 'temporaryUrl', 'uploadImage'):
         out.append('**`503`:** el almacenamiento de imágenes (MinIO/S3) no responde.\n')
     if not public:
-        out.append('**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).\n')
+        out.append('**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).\n')
     out.append('---\n')
     return '\n'.join(out)
 

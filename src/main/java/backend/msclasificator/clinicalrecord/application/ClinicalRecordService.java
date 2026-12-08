@@ -107,6 +107,8 @@ public class ClinicalRecordService {
     }
 
     public ApiResponse<ClinicalRecordResponseDTO> create(ClinicalRecordCreateDTO dto) {
+        // ADR-014: solo admin y doctores modifican datos clínicos (el paciente solo los consulta)
+        accessPolicy.requireClinicalWrite();
         try {
             if (dto == null) {
                 return ApiResponse.error("El DTO no puede ser nulo");
@@ -134,6 +136,8 @@ public class ClinicalRecordService {
 
     @Transactional
     public ApiResponse<ClinicalRecordResponseDTO> update(Integer id, ClinicalRecordUpdateDTO dto) {
+        // ADR-014: solo admin y doctores modifican datos clínicos (el paciente solo los consulta)
+        accessPolicy.requireClinicalWrite();
         try {
             if (dto == null) {
                 return ApiResponse.error("El DTO no puede ser nulo");
@@ -162,6 +166,8 @@ public class ClinicalRecordService {
 
     @Transactional
     public ApiResponse<Void> delete(Integer id) {
+        // ADR-014: solo admin y doctores modifican datos clínicos (el paciente solo los consulta)
+        accessPolicy.requireClinicalWrite();
         try {
             ClinicalRecord clinicalRecord = clinicalRecordRepository.findById(id).filter(accessPolicy::canSeeClinicalRecord)
                     .orElseThrow(() -> new IllegalArgumentException(
@@ -188,6 +194,8 @@ public class ClinicalRecordService {
 
     @Transactional // Evitamos que si falla algo en la operacion, el clinicalRecord quede sin paciente.
     public ApiResponse<ClinicalRecordResponseDTO> changePatient(Integer clinicalRecordId, Integer newPatientId){
+        // ADR-014: solo admin y doctores modifican datos clínicos (el paciente solo los consulta)
+        accessPolicy.requireClinicalWrite();
         try {
             // Validar que exista el clinicalRecord
             ClinicalRecord clinicalRecord = this.clinicalRecordRepository.findById(clinicalRecordId).filter(accessPolicy::canSeeClinicalRecord)

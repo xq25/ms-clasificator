@@ -3,6 +3,7 @@ package backend.msclasificator.identity.application;
 import backend.msclasificator.clinicalrecord.application.port.out.ClinicalRecordRepository;
 import backend.msclasificator.clinicalrecord.domain.ClinicalRecord;
 import backend.msclasificator.doctor.domain.Doctor;
+import backend.msclasificator.identity.application.exception.ForbiddenActionException;
 import backend.msclasificator.identity.application.port.out.CurrentActor;
 import backend.msclasificator.identity.domain.Actor;
 import backend.msclasificator.medicalimage.domain.MedicalImage;
@@ -23,7 +24,7 @@ import java.util.function.ToLongFunction;
  * <ul>
  *   <li>admin y sistema: todo.</li>
  *   <li>Doctor: todos los pacientes y sus datos clínicos; la cola y las clasificaciones que crea o borra, solo las suyas.</li>
- *   <li>Paciente: solo él, sus historias, datos, diagnósticos e imágenes de sus historias.</li>
+ *   <li>Paciente: solo él, sus historias, datos, diagnósticos e imágenes de sus historias, y solo para consultar.</li>
  *   <li>Usuario sin relación clínica: ningún dato clínico.</li>
  * </ul>
  */
@@ -93,6 +94,21 @@ public class AccessPolicy {
     public boolean canSeeImage(MedicalImage image) {
         return patientScope().all() || (image != null && image.getClinicalRecord() != null
                 && canSeeClinicalRecord(image.getClinicalRecord()));
+    }
+
+    static final String CLINICAL_WRITE_DENIED = "No tiene permiso para modificar datos clínicos";
+
+    // Pacientes, historias, datos clínicos, diagnósticos e imágenes: los modifican admin y doctores.
+    // Defensa propia: no depende de que ms-security le niegue la ruta al paciente.
+    public boolean canWriteClinicalData() {
+        Actor actor = actor();
+        return fullAccess(actor) || actor.isDoctor();
+    }
+
+    public void requireClinicalWrite() {
+        if (!canWriteClinicalData()) {
+            throw new ForbiddenActionException(CLINICAL_WRITE_DENIED);
+        }
     }
 
     // Clasificaciones y sub-diagnósticos: los consultan admin y doctores

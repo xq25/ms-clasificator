@@ -61,11 +61,13 @@ ms-security decide **qué acción** puede hacer cada rol (la ruta). ms-clasifica
 | Imágenes (detalle, `/content`, `/url`, por historia, por tipo, listado, conteo) | todas | todas | solo las de sus historias, incluido su contenido (`/content`) para verlas | ninguna |
 | Cola `undianosed` y su conteo | de cualquier doctor | solo la suya | — | — |
 | Clasificaciones y sub-diagnósticos | todas | consultar todas; crear y borrar solo las suyas | ninguna | ninguna |
+| Crear, editar o borrar pacientes, historias, datos clínicos, diagnósticos e imágenes | sí | sí | **no** (solo consulta) | no |
 
 - **Quién es quién:** es doctor quien tiene un registro de doctor con su `userId`, y paciente quien tiene un registro de paciente. Solo el rol `admin` da acceso total (sin distinguir mayúsculas); si además es doctor o paciente, prevalece `admin`.
 - **Datos ajenos:** responden **igual que si no existieran**, con el mismo `400 "… no encontrado con ID: {id}"`. Ejemplo: un paciente que pide `GET /api/clinical-records/15` de otro paciente recibe `{"success": false, "message": "Clinical Record no encontrado con ID: 15"}`.
 - **Listados y conteos** se filtran: un paciente recibe solo lo suyo y `totalElements` cuenta solo lo suyo; un usuario sin relación clínica recibe listas vacías y conteo `0`.
 - **Una imagen sin historia clínica** solo la ven admin y doctores.
+- **El paciente solo consulta:** crear, editar o borrar pacientes, historias (incluido cambiar el paciente de una historia), datos clínicos y diagnósticos, y subir o retirar imágenes, lo hacen admin y doctores. Aunque ms-security le dé el permiso de ruta, un paciente (o un usuario sin relación clínica) recibe `403` con `{"success": false, "message": "No tiene permiso para modificar datos clínicos"}`. El alta de pacientes que hace ms-security por los endpoints internos no se ve afectada.
 - **Cola del doctor:** use `GET /api/medical-images/undianosed/doctor/me/image-type/{medicalImageTypeId}` (y `/count`). Con `{doctorId}` sigue funcionando, pero un doctor solo puede pedir la suya: otro id responde `400 "Doctor no encontrado con ID: {doctorId}"`.
 - **Permisos en ms-security:** las rutas `doctor/me` necesitan permisos propios (`me` no coincide con `doctor/?`). El rol `Patient` necesita los permisos de su recorrido "Mis visitas médicas", incluido `GET /api/medical-images/?/content`; la lista completa está en ADR-014, "Requisitos de despliegue en ms-security". Si falta uno, ms-security responde `403`.
 - **Clasificar** (`POST /api/image-diagnostics`): `doctorId` se mantiene en el cuerpo; un doctor debe enviar el suyo (otro id responde `400 "Doctor no encontrado con ID: {doctorId}"`). Solo admin puede clasificar en nombre de otro doctor. Borrar una clasificación, o crear y borrar sus sub-diagnósticos, solo lo puede hacer su autor (o admin).
@@ -108,7 +110,7 @@ Todas las respuestas de los controladores (salvo los endpoints internos, que dev
 | `405` | Método HTTP no permitido para la ruta. |
 | `413` | El archivo supera el tamaño máximo de subida. |
 | `415` | `Content-Type` no soportado (p. ej. `text/plain` donde se espera JSON). |
-| `401` / `403` | Filtro de seguridad (sección 2). |
+| `401` / `403` | Filtro de seguridad (sección 2). También `403` "No tiene permiso para modificar datos clínicos" cuando un paciente intenta modificar datos clínicos (sección 2.1). |
 | `503` | ms-security falló: al validar el permiso de la petición, o al dar de alta o consultar un paciente/doctor (verificar usuario, asignar rol, nombre/email; el alta no deja nada guardado). También si falla el almacenamiento de imágenes. |
 | `500` | Error interno no esperado. |
 

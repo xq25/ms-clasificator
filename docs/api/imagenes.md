@@ -76,7 +76,7 @@
 }
 ```
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -122,7 +122,7 @@
 
 - `Error al buscar tipos de imagen por nombre: {message}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -143,7 +143,7 @@
 }
 ```
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -183,7 +183,7 @@
 
 - `Tipo de imagen médica no encontrado con ID: {id}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -220,7 +220,7 @@ Otros mensajes de éxito posibles: `Tipos de imagen asociados al área de evalua
 
 - `Área de evaluación no encontrada con ID: {evaluationAreaId}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -288,7 +288,7 @@ Otros mensajes de éxito posibles: `Tipos de imagen asociados al área de evalua
 - `El DTO no puede ser nulo`
 - `Ya existe un tipo de imagen con el nombre: {name}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -361,7 +361,7 @@ Otros mensajes de éxito posibles: `Tipos de imagen asociados al área de evalua
 - `Ya existe un tipo de imagen con el nombre: {name}`
 - `Tipo de imagen médica no encontrado con ID: {id}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -391,7 +391,7 @@ Otros mensajes de éxito posibles: `Tipos de imagen asociados al área de evalua
 - `No se puede retirar el tipo de imagen '{name}': tiene un dataset activo ('{name}'). Retire primero el dataset.`
 - `Tipo de imagen médica no encontrado con ID: {id}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -432,7 +432,7 @@ Otros mensajes de éxito posibles: `Tipos de imagen asociados al área de evalua
 - `Tipo de imagen médica no encontrado con ID: {medicalImageTypeId}`
 - `Área de evaluación no encontrada con ID: {evaluationAreaId}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -472,7 +472,7 @@ Otros mensajes de éxito posibles: `Tipos de imagen asociados al área de evalua
 - `El tipo de imagen médica no tiene un área de evaluación asignada para ser eliminada`
 - `Tipo de imagen médica no encontrado con ID: {medicalImageTypeId}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -533,7 +533,7 @@ Otros mensajes de éxito posibles: `Tipos de imagen asociados al área de evalua
 
 **`503`:** el almacenamiento de imágenes (MinIO/S3) no responde.
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -580,7 +580,7 @@ Otros mensajes de éxito posibles: `Tipos de imagen asociados al área de evalua
 }
 ```
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -601,7 +601,7 @@ Otros mensajes de éxito posibles: `Tipos de imagen asociados al área de evalua
 }
 ```
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -650,7 +650,7 @@ Otros mensajes de éxito posibles: `Tipos de imagen asociados al área de evalua
 
 - `Imagen médica no encontrada con ID: {id}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -712,7 +712,7 @@ Otros mensajes de éxito posibles: `Tipos de imagen asociados al área de evalua
 - `No se encontró el tipo de imagen médica con ID: {medicalImageTypeId}`
 - `Error al obtener imágenes médicas por tipo: {message}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -765,7 +765,7 @@ Otros mensajes de éxito posibles: `Tipos de imagen asociados al área de evalua
 - `No se encontró el registro clínico con ID: {clinicalRecordId}`
 - `Error al obtener imágenes médicas por registro clínico: {message}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -799,7 +799,7 @@ X-Content-Type-Options: nosniff
 
 **`503`:** el almacenamiento de imágenes (MinIO/S3) no responde.
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -834,7 +834,7 @@ X-Content-Type-Options: nosniff
 
 **`503`:** el almacenamiento de imágenes (MinIO/S3) no responde.
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -865,7 +865,7 @@ X-Content-Type-Options: nosniff
 - `Doctor no encontrado para el usuario actual`
 - `No se encontró el tipo de imagen médica con ID: {medicalImageTypeId}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -917,7 +917,7 @@ X-Content-Type-Options: nosniff
 - `Doctor no encontrado para el usuario actual`
 - `No se encontró el tipo de imagen médica con ID: {medicalImageTypeId}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -949,7 +949,7 @@ X-Content-Type-Options: nosniff
 - `Doctor no encontrado con ID: {doctorId}`
 - `No se encontró el tipo de imagen médica con ID: {medicalImageTypeId}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -1003,7 +1003,7 @@ X-Content-Type-Options: nosniff
 - `No se encontró el tipo de imagen médica con ID: {medicalImageTypeId}`
 - `Error al obtener imágenes médicas no diagnosticadas: {message}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -1033,6 +1033,6 @@ X-Content-Type-Options: nosniff
 - `Imagen médica no encontrada con ID: {id}`
 - `La imagen excede el tamaño máximo permitido de {mAX_SIZE_BYTES10241024} MB`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---

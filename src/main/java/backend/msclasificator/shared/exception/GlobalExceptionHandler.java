@@ -1,5 +1,6 @@
 package backend.msclasificator.shared.exception;
 
+import backend.msclasificator.identity.application.exception.ForbiddenActionException;
 import backend.msclasificator.identity.application.exception.SecurityServiceException;
 import backend.msclasificator.medicalimage.application.exception.ImageStorageException;
 import backend.msclasificator.medicalimage.application.exception.InvalidImageTypeException;
@@ -54,6 +55,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(SecurityServiceException.class)
     public ResponseEntity<ApiResponse<Void>> handleSecurityService(SecurityServiceException ex) {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(ApiResponse.error(ex.getMessage()));
+    }
+
+    // ADR-014: acción no permitida para el actor (p. ej. un paciente que intenta modificar datos clínicos)
+    @ExceptionHandler(ForbiddenActionException.class)
+    public ResponseEntity<ApiResponse<Void>> handleForbiddenAction(ForbiddenActionException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(ApiResponse.error(ex.getMessage()));
     }
 

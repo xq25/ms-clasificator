@@ -174,4 +174,33 @@ class AccessPolicyTest {
             assertThat(policyFor(actorAdmin()).currentDoctorId()).isEmpty();
         }
     }
+
+    @Nested
+    @DisplayName("escritura de datos clínicos")
+    class Escritura {
+
+        @Test
+        @DisplayName("admin, doctor y sistema modifican datos clínicos")
+        void permitida() {
+            assertThat(policyFor(actorAdmin()).canWriteClinicalData()).isTrue();
+            assertThat(policyFor(actorDoctor()).canWriteClinicalData()).isTrue();
+            assertThat(policyFor(Actor.SYSTEM).canWriteClinicalData()).isTrue();
+            policyFor(actorDoctor()).requireClinicalWrite();
+        }
+
+        @Test
+        @DisplayName("paciente y usuario sin relación clínica: ForbiddenActionException")
+        void denegada() {
+            assertThat(policyFor(actorPaciente()).canWriteClinicalData()).isFalse();
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> policyFor(actorSinRelacion()).requireClinicalWrite())
+                    .isInstanceOf(backend.msclasificator.identity.application.exception.ForbiddenActionException.class)
+                    .hasMessage("No tiene permiso para modificar datos clínicos");
+        }
+
+        @Test
+        @DisplayName("admin que además es paciente: prevalece admin")
+        void adminPaciente() {
+            assertThat(policyFor(Actor.user("u", Set.of("admin", "Patient"), null, 7)).canWriteClinicalData()).isTrue();
+        }
+    }
 }

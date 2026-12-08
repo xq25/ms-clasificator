@@ -37,6 +37,11 @@ class ErroresDeFormatoControllerTest {
         @PostMapping("/prueba")
         String crear(@RequestBody Cuerpo cuerpo) { return "ok"; }
 
+        @GetMapping("/prueba/prohibido")
+        String prohibido() {
+            throw new backend.msclasificator.identity.application.exception.ForbiddenActionException("No tiene permiso para modificar datos clínicos");
+        }
+
         @GetMapping("/prueba/{id}")
         String porId(@PathVariable Integer id) { return "ok"; }
 
@@ -136,5 +141,14 @@ class ErroresDeFormatoControllerTest {
                 .andExpect(status().isUnsupportedMediaType())
                 .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.startsWith("Content-Type 'text/plain' no soportado; use ")));
+    }
+
+    @Test
+    @DisplayName("acción no permitida para el actor (ADR-014): 403 con ApiResponse")
+    void accionProhibida() throws Exception {
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/prueba/prohibido"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("No tiene permiso para modificar datos clínicos"));
     }
 }

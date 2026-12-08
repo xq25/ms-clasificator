@@ -447,4 +447,50 @@ class ClinicalRecordServiceTest {
             assertThat(service.findByPatientId(8, new PageRequestDTO()).getMessage()).isEqualTo("Paciente no encontrado con ID: 8");
         }
     }
+
+    @Nested
+    @DisplayName("escrituras del paciente (ADR-014): solo consulta")
+    class EscriturasDelPaciente {
+
+        @Test
+        @DisplayName("crear visita propia: 403")
+        void crear() {
+            actor = Actor.user("u-pac", java.util.Set.of("Patient"), null, 7);
+
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.create(new backend.msclasificator.clinicalrecord.api.dto.ClinicalRecordCreateDTO()))
+                    .isInstanceOf(backend.msclasificator.identity.application.exception.ForbiddenActionException.class)
+                    .hasMessage("No tiene permiso para modificar datos clínicos");
+            org.mockito.Mockito.verifyNoInteractions(clinicalRecordRepository, patientRepository);
+        }
+        @Test
+        @DisplayName("editar visita propia: 403")
+        void editar() {
+            actor = Actor.user("u-pac", java.util.Set.of("Patient"), null, 7);
+
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.update(16, new backend.msclasificator.clinicalrecord.api.dto.ClinicalRecordUpdateDTO()))
+                    .isInstanceOf(backend.msclasificator.identity.application.exception.ForbiddenActionException.class)
+                    .hasMessage("No tiene permiso para modificar datos clínicos");
+            org.mockito.Mockito.verifyNoInteractions(clinicalRecordRepository, patientRepository);
+        }
+        @Test
+        @DisplayName("borrar visita propia: 403")
+        void borrar() {
+            actor = Actor.user("u-pac", java.util.Set.of("Patient"), null, 7);
+
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.delete(16))
+                    .isInstanceOf(backend.msclasificator.identity.application.exception.ForbiddenActionException.class)
+                    .hasMessage("No tiene permiso para modificar datos clínicos");
+            org.mockito.Mockito.verifyNoInteractions(clinicalRecordRepository, patientRepository);
+        }
+        @Test
+        @DisplayName("cambiar el paciente de una visita: 403")
+        void cambiarPaciente() {
+            actor = Actor.user("u-pac", java.util.Set.of("Patient"), null, 7);
+
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.changePatient(16, 7))
+                    .isInstanceOf(backend.msclasificator.identity.application.exception.ForbiddenActionException.class)
+                    .hasMessage("No tiene permiso para modificar datos clínicos");
+            org.mockito.Mockito.verifyNoInteractions(clinicalRecordRepository, patientRepository);
+        }
+    }
 }
