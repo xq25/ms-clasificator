@@ -89,7 +89,7 @@
 }
 ```
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -110,7 +110,7 @@
 }
 ```
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -153,7 +153,7 @@
 
 - `Dataset no encontrado con ID: {id}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -201,7 +201,7 @@ Otros mensajes de éxito posibles: `Datasets encontrados para el diagnóstico m�
 - `Diagnóstico médico no encontrado con ID: {medicalDiagnosticId}`
 - `Error al buscar configuraciones por ID de diagnóstico médico: {message}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -245,7 +245,7 @@ Otros mensajes de éxito posibles: `Datasets encontrados para el diagnóstico m�
 - `Tipo de imagen medica no encontrada con ID: {medicalImageTypeId}`
 - `No se encontró un Dataset asignado a clasificar el tipo de imagen medica con ID: {medicalImageTypeId}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -325,7 +325,7 @@ Otros mensajes de éxito posibles: `Datasets encontrados para el diagnóstico m�
 - `Diagnóstico médico no encontrado con ID: {medicalDiagnosticId}`
 - `Tipo de imagen médica no encontrado con ID: {medicalImageTypeId}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -412,7 +412,7 @@ Otros mensajes de éxito posibles: `Datasets encontrados para el diagnóstico m�
 - `Diagnóstico médico no encontrado con ID: {medicalDiagnosticId}`
 - `Tipo de imagen médica no encontrado con ID: {medicalImageTypeId}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -442,7 +442,7 @@ Otros mensajes de éxito posibles: `Datasets encontrados para el diagnóstico m�
 - `Error al eliminar Dataset: {message}`
 - `Dataset no encontrada con ID: {id}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -495,7 +495,7 @@ Otros mensajes de éxito posibles: `Datasets encontrados para el diagnóstico m�
 }
 ```
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -516,7 +516,7 @@ Otros mensajes de éxito posibles: `Datasets encontrados para el diagnóstico m�
 }
 ```
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -559,7 +559,7 @@ Otros mensajes de éxito posibles: `Datasets encontrados para el diagnóstico m�
 
 - `Categoria no encontrada con ID: {id}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -596,7 +596,7 @@ Otros mensajes de éxito posibles: `Categorias encontradas para la configuració
 
 - `Dataset no encontrado con ID: {datasetId}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -670,7 +670,7 @@ Otros mensajes de éxito posibles: `Categorias encontradas para la configuració
 - `El DTO no puede ser nulo`
 - `Dataset no encontrada con ID: {datasetId}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -746,7 +746,7 @@ Otros mensajes de éxito posibles: `Categorias encontradas para la configuració
 - `El DTO no puede ser nulo`
 - `Categoria de dataset no encontrada con ID: {id}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -776,7 +776,7 @@ Otros mensajes de éxito posibles: `Categorias encontradas para la configuració
 - `Error al eliminar Categoria de dataset: {message}`
 - `Categoria de dataset no encontrada con ID: {id}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -827,7 +827,7 @@ Otros mensajes de éxito posibles: `Categorias encontradas para la configuració
 
 - `Error al listar DiagnosticCategoryDatasets: {message}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -848,7 +848,7 @@ Otros mensajes de éxito posibles: `Categorias encontradas para la configuració
 }
 ```
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -890,7 +890,7 @@ Otros mensajes de éxito posibles: `Categorias encontradas para la configuració
 
 - `CategoryDiagnostic no encontrado con ID: {id}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -930,7 +930,7 @@ Otros mensajes de éxito posibles: `Categorias encontradas para la configuració
 - `DatasetCategory no encontrado con ID: {datasetCategoryId}`
 - `Error al buscar diagnósticos: {message}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -1004,7 +1004,7 @@ Otros mensajes de éxito posibles: `Categorias encontradas para la configuració
 - `DatasetCategory no encontrado con ID: {datasetCategoryId}`
 - `MedicalDiagnostic no encontrado con ID: {medicalDiagnosticId}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---
 
@@ -1033,6 +1033,6 @@ Otros mensajes de éxito posibles: `Categorias encontradas para la configuració
 
 - `CategoryDiagnostic no encontrado con ID: {id}`
 
-**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
+**Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
 ---

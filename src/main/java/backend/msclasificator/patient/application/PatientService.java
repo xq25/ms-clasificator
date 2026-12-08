@@ -171,6 +171,8 @@ public class    PatientService {
     // Si la asignación falla, SecurityServiceException hace rollback del guardado (503, ADR-009).
     @Transactional
     public ApiResponse<PatientSummaryDTO> create(PatientCreateDTO patientCreateDTO) {
+        // ADR-014: solo admin y doctores modifican datos clínicos (el paciente solo los consulta)
+        accessPolicy.requireClinicalWrite();
         try {
             if (patientCreateDTO == null) {
                 return ApiResponse.error("El DTO no puede ser nulo");
@@ -220,6 +222,8 @@ public class    PatientService {
      */
     @Transactional
     public ApiResponse<PatientSummaryDTO> update(Integer id, PatientUpdateDTO patientUpdateDTO) {
+        // ADR-014: solo admin y doctores modifican datos clínicos (el paciente solo los consulta)
+        accessPolicy.requireClinicalWrite();
         try {
             if (patientUpdateDTO == null) {
                 return ApiResponse.error("El DTO no puede ser nulo");
@@ -259,6 +263,8 @@ public class    PatientService {
      */
     @Transactional
     public ApiResponse<Void> delete(Integer id) {
+        // ADR-014: solo admin y doctores modifican datos clínicos (el paciente solo los consulta)
+        accessPolicy.requireClinicalWrite();
         try {
             Patient patient = patientRepository.findById(id).filter(p -> accessPolicy.canSeePatient(p.getId()))
                     .orElseThrow(() -> new IllegalArgumentException("Paciente no encontrado con ID: " + id));

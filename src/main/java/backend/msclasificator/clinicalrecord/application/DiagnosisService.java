@@ -103,6 +103,8 @@ public class DiagnosisService {
     }
 
     public ApiResponse<DiagnosisResponseDTO> create(DiagnosisCreateDTO dto) {
+        // ADR-014: solo admin y doctores modifican datos clínicos (el paciente solo los consulta)
+        accessPolicy.requireClinicalWrite();
         try {
             if (dto == null) return ApiResponse.error("El DTO no puede ser nulo");
 
@@ -133,6 +135,8 @@ public class DiagnosisService {
 
     @Transactional
     public ApiResponse<Void> delete(Integer id) {
+        // ADR-014: solo admin y doctores modifican datos clínicos (el paciente solo los consulta)
+        accessPolicy.requireClinicalWrite();
         try {
             Diagnosis diagnosis = diagnosisRepository.findById(id).filter(d -> accessPolicy.canSeeClinicalRecord(d.getClinicalRecord()))
                     .orElseThrow(() -> new IllegalArgumentException("Diagnosis no encontrado con ID: " + id));

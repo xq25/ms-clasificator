@@ -448,4 +448,40 @@ class PatientServiceTest {
             verify(patientRepository, never()).count();
         }
     }
+
+    @Nested
+    @DisplayName("escrituras del paciente (ADR-014): solo consulta")
+    class EscriturasDelPaciente {
+
+        @Test
+        @DisplayName("crear paciente: 403")
+        void crear() {
+            actor = Actor.user("u-pac", java.util.Set.of("Patient"), null, 7);
+
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.create(new backend.msclasificator.patient.api.dto.PatientCreateDTO()))
+                    .isInstanceOf(backend.msclasificator.identity.application.exception.ForbiddenActionException.class)
+                    .hasMessage("No tiene permiso para modificar datos clínicos");
+            org.mockito.Mockito.verifyNoInteractions(patientRepository, identityProvider);
+        }
+        @Test
+        @DisplayName("actualizar sus propios datos: 403")
+        void actualizarse() {
+            actor = Actor.user("u-pac", java.util.Set.of("Patient"), null, 7);
+
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.update(7, new backend.msclasificator.patient.api.dto.PatientUpdateDTO()))
+                    .isInstanceOf(backend.msclasificator.identity.application.exception.ForbiddenActionException.class)
+                    .hasMessage("No tiene permiso para modificar datos clínicos");
+            org.mockito.Mockito.verifyNoInteractions(patientRepository, identityProvider);
+        }
+        @Test
+        @DisplayName("borrarse como paciente: 403")
+        void borrarse() {
+            actor = Actor.user("u-pac", java.util.Set.of("Patient"), null, 7);
+
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.delete(7))
+                    .isInstanceOf(backend.msclasificator.identity.application.exception.ForbiddenActionException.class)
+                    .hasMessage("No tiene permiso para modificar datos clínicos");
+            org.mockito.Mockito.verifyNoInteractions(patientRepository, identityProvider);
+        }
+    }
 }

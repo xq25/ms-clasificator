@@ -137,6 +137,14 @@ Cada fase entra por PR (ADR-006). Las fases 2 y 3 llevan pruebas por regla (ADR-
 - **Rutas nuevas:** `GET /api/medical-images/undianosed/doctor/me/image-type/{t}` y `/count`.
 - **Imagen sin historia clínica:** solo la ven admin y doctores.
 
+### Escrituras del paciente (2026-12-08)
+
+La prueba del visor mostró que el rol `Patient` tenía en ms-security permisos de escritura (crear y editar visitas, cargar datos) y `AccessPolicy` solo los limitaba a sus propios datos. Se corrigió en las dos capas:
+
+- **ms-security:** se le quitaron a `Patient` los permisos que no son de su recorrido de consulta.
+- **ms-clasificator (defensa propia):** `AccessPolicy.requireClinicalWrite()` deja crear, editar o borrar pacientes, historias (incluido `changePatient`), datos clínicos y diagnósticos, y subir o retirar imágenes, solo a `admin`, doctores y `Actor.SYSTEM`. Un paciente o un usuario sin relación clínica recibe `403` "No tiene permiso para modificar datos clínicos" (`ForbiddenActionException`, traducida por el `GlobalExceptionHandler`), aunque ms-security le dé la ruta. La verificación va al inicio del método, antes de cualquier consulta. Las clasificaciones ya estaban limitadas por `canActAsDoctor`.
+- Esto amplía la regla "ms-security decide la acción, ms-clasificator los datos": para los datos clínicos, ms-clasificator también rechaza la acción del paciente.
+
 ## Alternativas consideradas
 
 - **Leer la claim `id` del JWT sin ms-security,** después de que la validó en la misma petición. Es seguro para el `userId`, pero el token no trae roles, y saber quién es `admin` quedaría inferido. Se descarta en favor de `authorize`.

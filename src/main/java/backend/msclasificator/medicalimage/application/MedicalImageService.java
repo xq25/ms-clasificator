@@ -66,6 +66,8 @@ public class MedicalImageService {
     // UPLOAD
     @Transactional
     public ApiResponse<MedicalImageResponseDTO> uploadImage(ImageFile file, MedicalImageCreateDTO dto) {
+        // ADR-014: solo admin y doctores modifican datos clínicos (el paciente solo los consulta)
+        accessPolicy.requireClinicalWrite();
         try {
             if (file == null || file.isEmpty()) {
                 return ApiResponse.error("El archivo de imagen no puede estar vacío");
@@ -303,6 +305,8 @@ public class MedicalImageService {
     // Pendiente de decisión (ADR-013): qué hacer con el archivo en el storage de una imagen retirada.
     @Transactional
     public ApiResponse<Void> delete(Integer id) {
+        // ADR-014: solo admin y doctores modifican datos clínicos (el paciente solo los consulta)
+        accessPolicy.requireClinicalWrite();
         try {
             MedicalImage img = medicalImgRepository.findById(id).filter(accessPolicy::canSeeImage)
                     .orElseThrow(() -> new IllegalArgumentException("Imagen médica no encontrada con ID: " + id));

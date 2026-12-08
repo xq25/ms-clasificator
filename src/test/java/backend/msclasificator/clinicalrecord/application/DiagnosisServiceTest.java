@@ -292,4 +292,30 @@ class DiagnosisServiceTest {
             assertThat(service.findByClinicalRecordId(10, new PageRequestDTO()).getMessage()).isEqualTo("Clinical Record no encontrado con ID: 10");
         }
     }
+
+    @Nested
+    @DisplayName("escrituras del paciente (ADR-014): solo consulta")
+    class EscriturasDelPaciente {
+
+        @Test
+        @DisplayName("agregar diagnóstico a su visita: 403")
+        void crear() {
+            actor = Actor.user("u-pac", java.util.Set.of("Patient"), null, 7);
+
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.create(new backend.msclasificator.clinicalrecord.api.dto.DiagnosisCreateDTO()))
+                    .isInstanceOf(backend.msclasificator.identity.application.exception.ForbiddenActionException.class)
+                    .hasMessage("No tiene permiso para modificar datos clínicos");
+            org.mockito.Mockito.verifyNoInteractions(diagnosisRepository, clinicalRecordRepository);
+        }
+        @Test
+        @DisplayName("borrar diagnóstico: 403")
+        void borrar() {
+            actor = Actor.user("u-pac", java.util.Set.of("Patient"), null, 7);
+
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.delete(3))
+                    .isInstanceOf(backend.msclasificator.identity.application.exception.ForbiddenActionException.class)
+                    .hasMessage("No tiene permiso para modificar datos clínicos");
+            org.mockito.Mockito.verifyNoInteractions(diagnosisRepository, clinicalRecordRepository);
+        }
+    }
 }

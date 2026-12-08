@@ -581,4 +581,30 @@ class MedicalImageServiceTest {
             verify(medicalImageRepository, never()).findAll(any());
         }
     }
+
+    @Nested
+    @DisplayName("escrituras del paciente (ADR-014): solo consulta")
+    class EscriturasDelPaciente {
+
+        @Test
+        @DisplayName("subir imagen a su visita: 403, sin tocar el almacenamiento")
+        void subir() {
+            actor = Actor.user("u-pac", java.util.Set.of("Patient"), null, 7);
+
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.uploadImage(archivo("image/png", 100), new backend.msclasificator.medicalimage.api.dto.MedicalImageCreateDTO()))
+                    .isInstanceOf(backend.msclasificator.identity.application.exception.ForbiddenActionException.class)
+                    .hasMessage("No tiene permiso para modificar datos clínicos");
+            org.mockito.Mockito.verifyNoInteractions(medicalImageRepository, imageStorage);
+        }
+        @Test
+        @DisplayName("retirar imagen: 403")
+        void retirar() {
+            actor = Actor.user("u-pac", java.util.Set.of("Patient"), null, 7);
+
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.delete(5))
+                    .isInstanceOf(backend.msclasificator.identity.application.exception.ForbiddenActionException.class)
+                    .hasMessage("No tiene permiso para modificar datos clínicos");
+            org.mockito.Mockito.verifyNoInteractions(medicalImageRepository, imageStorage);
+        }
+    }
 }

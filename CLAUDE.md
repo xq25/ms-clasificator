@@ -74,7 +74,7 @@ Cada entidad sigue el patrón: `Model`, `CreateDTO`, `UpdateDTO`, `ResponseDTO`,
 
 ## Seguridad (inter-servicios)
 - Cada request pasa por **SecurityInterceptor**, que llama a `ms-security` en `/api/public/security/authorize` con el JWT del cliente y deja un **`Actor`** en la petición (userId, roles, doctorId, patientId; ADR-014). Sin token o token inválido → 401; sin permiso de ruta → 403; ms-security caído → 503.
-- **Pertenencia de datos (ADR-014):** los servicios aplican `identity/application/AccessPolicy` (lee el actor por el puerto `CurrentActor`). Solo `admin` ve todo; el doctor ve todos los pacientes, pero la cola y las clasificaciones que crea/borra son solo suyas; el paciente ve solo lo suyo; un dato ajeno responde el mismo "… no encontrado con ID". Sin petición (endpoints `/api/public/**`) el actor es `Actor.SYSTEM`. Los tests de servicios usan `@Spy AccessPolicy` con `Actor.SYSTEM`.
+- **Pertenencia de datos (ADR-014):** los servicios aplican `identity/application/AccessPolicy` (lee el actor por el puerto `CurrentActor`). Solo `admin` ve todo; el doctor ve todos los pacientes, pero la cola y las clasificaciones que crea/borra son solo suyas; el paciente ve solo lo suyo y no modifica datos clínicos (`requireClinicalWrite()` al inicio de cada escritura → `ForbiddenActionException` → 403); un dato ajeno responde el mismo "… no encontrado con ID". Sin petición (endpoints `/api/public/**`) el actor es `Actor.SYSTEM`. Los tests de servicios usan `@Spy AccessPolicy` con `Actor.SYSTEM`.
 - Las llamadas internas al ms-security usan un header `secretKey` (valor en `ms.secret.key`).
 - Al crear Doctor o Patient, se llama a ms-security para verificar que el `userId` exista y asignarle el rol por defecto (`patient` / `doctor`).
 

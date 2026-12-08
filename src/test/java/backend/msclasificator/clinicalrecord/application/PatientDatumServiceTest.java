@@ -390,4 +390,40 @@ class PatientDatumServiceTest {
             assertThat(service.count().getData()).isZero();
         }
     }
+
+    @Nested
+    @DisplayName("escrituras del paciente (ADR-014): solo consulta")
+    class EscriturasDelPaciente {
+
+        @Test
+        @DisplayName("cargar dato clínico: 403")
+        void crear() {
+            actor = Actor.user("u-pac", java.util.Set.of("Patient"), null, 7);
+
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.create(new backend.msclasificator.clinicalrecord.api.dto.PatientDatumCreateDTO()))
+                    .isInstanceOf(backend.msclasificator.identity.application.exception.ForbiddenActionException.class)
+                    .hasMessage("No tiene permiso para modificar datos clínicos");
+            org.mockito.Mockito.verifyNoInteractions(patientDatumRepository, clinicalRecordRepository);
+        }
+        @Test
+        @DisplayName("editar dato clínico: 403")
+        void editar() {
+            actor = Actor.user("u-pac", java.util.Set.of("Patient"), null, 7);
+
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.update(1, new backend.msclasificator.clinicalrecord.api.dto.PatientDatumUpdateDTO()))
+                    .isInstanceOf(backend.msclasificator.identity.application.exception.ForbiddenActionException.class)
+                    .hasMessage("No tiene permiso para modificar datos clínicos");
+            org.mockito.Mockito.verifyNoInteractions(patientDatumRepository, clinicalRecordRepository);
+        }
+        @Test
+        @DisplayName("borrar dato clínico: 403")
+        void borrar() {
+            actor = Actor.user("u-pac", java.util.Set.of("Patient"), null, 7);
+
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.delete(1))
+                    .isInstanceOf(backend.msclasificator.identity.application.exception.ForbiddenActionException.class)
+                    .hasMessage("No tiene permiso para modificar datos clínicos");
+            org.mockito.Mockito.verifyNoInteractions(patientDatumRepository, clinicalRecordRepository);
+        }
+    }
 }

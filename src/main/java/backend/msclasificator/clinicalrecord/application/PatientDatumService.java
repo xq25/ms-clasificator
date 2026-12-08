@@ -127,6 +127,8 @@ public class PatientDatumService {
 	}
 
 	public ApiResponse<PatientDatumResponseDTO> create(PatientDatumCreateDTO dto) {
+		// ADR-014: solo admin y doctores modifican datos clínicos (el paciente solo los consulta)
+		accessPolicy.requireClinicalWrite();
 		try {
 			if (dto == null) {
 				return ApiResponse.error("El DTO no puede ser nulo");
@@ -154,6 +156,8 @@ public class PatientDatumService {
 
 	@Transactional
 	public ApiResponse<PatientDatumResponseDTO> update(Integer id, PatientDatumUpdateDTO dto) {
+		// ADR-014: solo admin y doctores modifican datos clínicos (el paciente solo los consulta)
+		accessPolicy.requireClinicalWrite();
 		try {
 			if (dto == null) {
 				return ApiResponse.error("El DTO no puede ser nulo");
@@ -176,6 +180,8 @@ public class PatientDatumService {
 
 	@Transactional
 	public ApiResponse<Void> delete(Integer id) {
+		// ADR-014: solo admin y doctores modifican datos clínicos (el paciente solo los consulta)
+		accessPolicy.requireClinicalWrite();
 		try {
 			PatientDatum patientDatum = patientDatumRepository.findById(id).filter(d -> accessPolicy.canSeeClinicalRecord(d.getClinicalRecord()))
 					.orElseThrow(() -> new IllegalArgumentException("Patient Datum no encontrado con ID: " + id));
