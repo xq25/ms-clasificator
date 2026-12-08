@@ -100,14 +100,31 @@ Cada fase entra por PR (ADR-006). Las fases 2 y 3 llevan pruebas por regla (ADR-
 | 2 | Hecha: ms-clasificator PR #69 |
 | 3 | Hecha: ms-clasificator PR #68 |
 | 4 | Hecha: front (`xq25/Image_Clasificator`) PR #12; PR #13 quitó la transición (fallback a `imageUrl`, conteo por cola y excepción del 404) |
-| Cola por `doctor/me` en el front | Pendiente de fusionar: rama `feat/cola-doctor-me` de `xq25/Image_Clasificator` (probada en local). La cola y los contadores pasan a `undianosed/doctor/me/image-type/{t}` y `/count` |
+| Cola por `doctor/me` en el front | Hecha: front PR #14. La cola y los contadores pasan a `undianosed/doctor/me/image-type/{t}` y `/count` |
+| Visor de imágenes del paciente en el front | En curso: rama `feat/visor-paciente` de `xq25/Image_Clasificator`. El paciente ve las imágenes de sus visitas en "Mis visitas médicas" (requiere los permisos de Patient de la sección siguiente) |
 
 ### Requisitos de despliegue en ms-security
 
 - **Permisos de las rutas `doctor/me`:** `ValidatorsService` de ms-security solo reemplaza por `?` los ids numéricos o de 24 caracteres hexadecimales, así que `me` no coincide con el permiso `doctor/?`. Hay que crear dos permisos (modelo `MedicalImage`) y asignarlos a `admin` y `Doctor`:
   - `GET /api/medical-images/undianosed/doctor/me/image-type/?`
   - `GET /api/medical-images/undianosed/doctor/me/image-type/?/count`
-- **`/content` para el paciente (decisión abierta):** hoy `GET /api/medical-images/?/content` está asignado solo a `admin` y `Doctor`. ms-clasificator ya limita al paciente a las imágenes de sus historias, pero sin ese permiso ms-security le responde `403`. Darle acceso o no queda por decidir.
+- **`/content` para el paciente (decidido):** el paciente **sí** ve las imágenes de sus propias historias clínicas, pero **no** las clasificaciones de los doctores. ms-clasificator ya lo aplica con `AccessPolicy` (una imagen ajena o sin historia responde "no encontrada"). Requiere asignar a `Patient` el permiso `GET /api/medical-images/?/content` (modelo `MedicalImage`); sin él, ms-security responde `403`. Los permisos de clasificaciones (`/api/image-diagnostics`, `/api/image-doctor-diagnostics`) no se le asignan.
+- **Permisos del rol `Patient` para "Mis visitas médicas":** el recorrido del paciente (menú "Mi salud" → lista de sus visitas → detalle de la visita) usa estas rutas, todas `GET`. Se verificaron contra los controladores de ms-clasificator y las llamadas del front (`side-bar.service.ts`, `clinicalRecords/list` e `info`, directiva `appSecureImage`). Como `ValidatorsService` reemplaza por `?` cada grupo de dígitos y cada id hexadecimal de 24 caracteres, el documento `CC10203040` queda como `CC?`; por eso hay un permiso por tipo de documento (`CC` y `TI`, los que acepta `PatientCreateDTO`).
+
+  | Permiso | Modelo (sugerido) | Para qué |
+  |---|---|---|
+  | `GET /api/patients/user-id/?` | `Patient` | Menú: obtiene el documento del paciente a partir de su usuario |
+  | `GET /api/patients/document/CC?` | `Patient` | Lista: busca al paciente por documento (cédula) |
+  | `GET /api/patients/document/TI?` | `Patient` | Lista: busca al paciente por documento (tarjeta de identidad) |
+  | `GET /api/clinical-records/patient/?` | `ClinicalRecord` | Lista: sus visitas, paginadas |
+  | `GET /api/clinical-records/?` | `ClinicalRecord` | Detalle de la visita |
+  | `GET /api/patients/?` | `Patient` | Detalle: datos del paciente |
+  | `GET /api/patient-datums/clinical-record/?` | `PatientDatum` | Detalle: datos clínicos de la visita |
+  | `GET /api/diagnosis/clinical-record/?` | `Diagnosis` | Detalle: diagnósticos de la visita |
+  | `GET /api/medical-images/clinical-record/?` | `MedicalImage` | Detalle: imágenes de la visita |
+  | `GET /api/medical-images/?/content` | `MedicalImage` | Visor: bytes de cada imagen |
+
+  El menú consulta además `GET /api/public/internal/exist-relation-patient/{userId}`, que es público y no necesita permiso. El nombre del modelo debe seguir al de los permisos que ya existen para esas rutas en ms-security.
 
 ### Decisiones de implementación (fases 1 y 2, 2026-12-06)
 
