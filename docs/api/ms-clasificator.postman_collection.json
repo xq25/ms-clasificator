@@ -24,6 +24,11 @@
       "key": "token",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "secretKey",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
@@ -8628,7 +8633,12 @@
               "name": "¿El usuario es doctor o paciente? — GET /api/public/internal/exist-relation/{userId}",
               "request": {
                 "method": "GET",
-                "header": [],
+                "header": [
+                  {
+                    "key": "secretKey",
+                    "value": "{{secretKey}}"
+                  }
+                ],
                 "url": {
                   "raw": "{{baseUrl}}/api/public/internal/exist-relation/:userId",
                   "host": [
@@ -8810,17 +8820,21 @@
               ]
             },
             {
-              "name": "Registrar (lo llama ms-security) — POST /api/public/internal/register/doctor",
+              "name": "Crear el paciente de un usuario recién registrado — POST /api/public/internal/patients",
               "request": {
                 "method": "POST",
                 "header": [
                   {
                     "key": "Content-Type",
                     "value": "application/json"
+                  },
+                  {
+                    "key": "secretKey",
+                    "value": "{{secretKey}}"
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/api/public/internal/register/doctor",
+                  "raw": "{{baseUrl}}/api/public/internal/patients",
                   "host": [
                     "{{baseUrl}}"
                   ],
@@ -8828,61 +8842,7 @@
                     "api",
                     "public",
                     "internal",
-                    "register",
-                    "doctor"
-                  ]
-                },
-                "auth": {
-                  "type": "noauth"
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"code\": \"MED-01\",\n  \"userId\": \"69e1b37c482e1e8bb42296f4\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "Registrar (lo llama ms-security)"
-              },
-              "response": [
-                {
-                  "name": "Éxito",
-                  "status": "OK",
-                  "code": 200,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "Content-Type",
-                      "value": "application/json"
-                    }
-                  ],
-                  "body": "true"
-                }
-              ]
-            },
-            {
-              "name": "Registrar (lo llama ms-security) — POST /api/public/internal/register/patient",
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/api/public/internal/register/patient",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "public",
-                    "internal",
-                    "register",
-                    "patient"
+                    "patients"
                   ]
                 },
                 "auth": {
@@ -8897,13 +8857,13 @@
                     }
                   }
                 },
-                "description": "Registrar (lo llama ms-security)"
+                "description": "La llama ms-security dentro de su registro público, con secretKey (ADR-015). No asigna el rol patient."
               },
               "response": [
                 {
-                  "name": "Éxito",
-                  "status": "OK",
-                  "code": 200,
+                  "name": "Creado",
+                  "status": "Created",
+                  "code": 201,
                   "_postman_previewlanguage": "json",
                   "header": [
                     {
@@ -8911,7 +8871,7 @@
                       "value": "application/json"
                     }
                   ],
-                  "body": "true"
+                  "body": "{\"success\": true, \"message\": \"Paciente registrado exitosamente.\", \"data\": {}}"
                 }
               ]
             }

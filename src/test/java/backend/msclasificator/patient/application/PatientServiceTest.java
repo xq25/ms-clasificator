@@ -331,6 +331,50 @@ class PatientServiceTest {
     }
 
     @Nested
+    @DisplayName("createForRegistration (ADR-016)")
+    class CreateForRegistration {
+
+        private final PatientCreateDTO dto = PatientCreateDTO.builder()
+                .document("CC12345678").dob(new Date(0)).sex("F").userId(USER_ID).build();
+
+        @Test
+        @DisplayName("válido: guarda el paciente y NO pide el rol patient (ya lo asignó ms-security al registrar)")
+        void valido() {
+            when(patientRepository.findByDocument("CC12345678")).thenReturn(Optional.empty());
+            when(identityProvider.existsUser(USER_ID)).thenReturn(true);
+            when(patientRepository.findByUserId(USER_ID)).thenReturn(Optional.empty());
+            when(patientMapper.toEntity(dto)).thenReturn(patient);
+            when(patientRepository.save(patient)).thenReturn(patient);
+            when(patientMapper.toSummaryDTO(patient)).thenReturn(summaryDTO);
+
+            ApiResponse<PatientSummaryDTO> response = service.createForRegistration(dto);
+
+            assertThat(response.isSuccess()).isTrue();
+            assertThat(response.getMessage()).isEqualTo("Paciente registrado exitosamente.");
+            verify(patientRepository).save(patient);
+            verify(identityProvider, never()).assignDefaultRole(anyString(), anyString());
+        }
+
+        @Test
+        @DisplayName("mismas validaciones que create: documento repetido responde el motivo sin guardar")
+        void documentoDuplicado() {
+            when(patientRepository.findByDocument("CC12345678")).thenReturn(Optional.of(patient));
+
+            assertThat(service.createForRegistration(dto).getMessage()).isEqualTo("Ya existe un paciente con el documento: CC12345678");
+            verify(patientRepository, never()).save(any());
+        }
+
+        @Test
+        @DisplayName("no pasa por AccessPolicy: lo autoriza la secretKey del canal interno")
+        void sinPolitica() {
+            when(patientRepository.findByDocument("CC12345678")).thenReturn(Optional.of(patient));
+
+            service.createForRegistration(dto);
+            verify(accessPolicy, never()).requireClinicalWrite();
+        }
+    }
+
+    @Nested
     @DisplayName("update")
     class Update {
 

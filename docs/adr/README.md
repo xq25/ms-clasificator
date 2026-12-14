@@ -20,6 +20,7 @@ Registro de las decisiones de arquitectura del proyecto. Cada decisión vive en 
 | [012](ADR-012-puertos-hacia-servicios-externos.md) | Puertos hacia servicios externos (identidad y almacenamiento) | Aceptado | Arquitectura |
 | [013](ADR-013-soft-delete-de-catalogos-de-clasificacion.md) | Soft delete de las entidades esenciales de la clasificación | Aceptado | Persistencia / Dominio |
 | [014](ADR-014-pertenencia-de-datos-y-entrega-protegida-de-imagenes.md) | Pertenencia de los datos clínicos y entrega protegida de imágenes | Aceptado (implementado) | Seguridad / Arquitectura |
+| [015](ADR-015-registro-de-pacientes-por-el-canal-interno.md) | Registro de pacientes por el canal interno | Aceptado | Seguridad / Arquitectura |
 
 ## Plantilla
 

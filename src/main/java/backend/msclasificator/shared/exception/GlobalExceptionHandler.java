@@ -1,6 +1,7 @@
 package backend.msclasificator.shared.exception;
 
 import backend.msclasificator.identity.application.exception.ForbiddenActionException;
+import backend.msclasificator.identity.application.exception.InvalidSecretException;
 import backend.msclasificator.identity.application.exception.SecurityServiceException;
 import backend.msclasificator.medicalimage.application.exception.ImageStorageException;
 import backend.msclasificator.medicalimage.application.exception.InvalidImageTypeException;
@@ -62,6 +63,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ForbiddenActionException.class)
     public ResponseEntity<ApiResponse<Void>> handleForbiddenAction(ForbiddenActionException ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ApiResponse.error(ex.getMessage()));
+    }
+
+    // ADR-015/ADR-016: ruta interna sin la secretKey correcta
+    @ExceptionHandler(InvalidSecretException.class)
+    public ResponseEntity<ApiResponse<Void>> handleInvalidSecret(InvalidSecretException ex) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(ApiResponse.error(ex.getMessage()));
     }
 
