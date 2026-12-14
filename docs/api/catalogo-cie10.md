@@ -357,13 +357,15 @@
 |---|---|---|
 | `diagnosticCode` | String | obligatorio (no vacío), longitud mín. 3, máx. 8, patrón `^[A-Za-z]\d{2}.*$` |
 | `diagnosticName` | String | obligatorio (no vacío) |
+| `parentDiagnosticId` | Integer | opcional; `null` o ausente deja el diagnóstico como raíz. Si cambia: debe existir y estar activo, no puede ser él mismo ni un descendiente (ciclo), y el diagnóstico no puede estar en una categoría de dataset |
 
 ✅ Ejemplo válido:
 
 ```json
 {
   "diagnosticCode": "I21",
-  "diagnosticName": "Infarto agudo de miocardio"
+  "diagnosticName": "Infarto agudo de miocardio",
+  "parentDiagnosticId": 1
 }
 ```
 
@@ -394,7 +396,8 @@
 ```json
 {
   "diagnosticCode": "123",
-  "diagnosticName": ""
+  "diagnosticName": "",
+  "parentDiagnosticId": 1
 }
 ```
 
@@ -536,6 +539,10 @@
 - `Este sub-diagnóstico no pertenece al diagnóstico padre indicado`
 - `No se puede remover este sub-diagnóstico porque está asignado a una categoría dentro de un dataset.`
 - `Sub-diagnóstico no encontrado con ID: {subDiagnosticId}`
+- `No se puede cambiar el diagnóstico padre de {diagnosticCode} porque está asignado a una categoría dentro de un dataset.`
+- `Un diagnóstico no puede ser sub-diagnóstico de sí mismo`
+- `Diagnóstico padre no encontrado con ID: {parentDiagnosticId}`
+- `No se puede asignar {diagnosticCode} como sub-diagnóstico de {diagnosticCode}: {diagnosticCode} ya es ancestro de {diagnosticCode} (se formaría un ciclo)`
 
 **Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 

@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 @Service
@@ -188,8 +189,18 @@ public class MedicalDiagnosticService {
                         + medicalDiagnosticUpdateDTO.getDiagnosticCode());
             }
 
+            // Bug #27: el padre también se actualiza, con las reglas de add/remove-sub-diagnostic
+            Integer newParentId = medicalDiagnosticUpdateDTO.getParentDiagnosticId();
+            MedicalDiagnostic currentParent = medicalDiagnostic.getParentDiagnostic();
+            Integer currentParentId = currentParent == null ? null : currentParent.getId();
+            MedicalDiagnostic newParent = currentParent;
+            if (!Objects.equals(newParentId, currentParentId)) {
+                newParent = resolveNewParent(medicalDiagnostic, newParentId);
+            }
+
             medicalDiagnostic.setDiagnosticCode(medicalDiagnosticUpdateDTO.getDiagnosticCode());
             medicalDiagnostic.setDiagnosticName(medicalDiagnosticUpdateDTO.getDiagnosticName());
+            medicalDiagnostic.setParentDiagnostic(newParent);
 
             MedicalDiagnostic updated = medicalDiagnosticRepository.save(medicalDiagnostic);
             return ApiResponse.success(medicalDiagnosticMapper.toResponseDTO(updated), "Diagnóstico médico actualizado exitosamente");
@@ -257,10 +268,7 @@ public class MedicalDiagnosticService {
 
             // Bug #18: el sub-diagnóstico no puede ser ancestro del padre propuesto
             if (isAncestor(subDiagnostic, parentDiagnostic)) {
-                return ApiResponse.error("No se puede asignar " + subDiagnostic.getDiagnosticCode()
-                        + " como sub-diagnóstico de " + parentDiagnostic.getDiagnosticCode() + ": "
-                        + subDiagnostic.getDiagnosticCode() + " ya es ancestro de " + parentDiagnostic.getDiagnosticCode()
-                        + " (se formaría un ciclo)");
+                return ApiResponse.error(cycleMessage(subDiagnostic, parentDiagnostic));
             }
 
             subDiagnostic.setParentDiagnostic(parentDiagnostic);
@@ -305,6 +313,33 @@ public class MedicalDiagnosticService {
         } catch (IllegalArgumentException ex) {
             return ApiResponse.error(ex.getMessage());
         }
+    }
+
+    // Bug #27: valida el cambio de padre desde update. Devuelve el padre nuevo (null = raíz).
+    // Un diagnóstico en una categoría de dataset no cambia de padre: la categoría exige que sea
+    // sub-diagnóstico del diagnóstico padre del dataset (misma regla que removeSubDiagnostic).
+    private MedicalDiagnostic resolveNewParent(MedicalDiagnostic diagnostic, Integer newParentId) {
+        if (diagnosticCategoryDatasetRepository.existsByMedicalDiagnosticIdIncludingRetired(diagnostic.getId())) {
+            throw new IllegalArgumentException("No se puede cambiar el diagnóstico padre de " + diagnostic.getDiagnosticCode()
+                    + " porque está asignado a una categoría dentro de un dataset.");
+        }
+        if (newParentId == null) {
+            return null;
+        }
+        if (newParentId.equals(diagnostic.getId())) {
+            throw new IllegalArgumentException("Un diagnóstico no puede ser sub-diagnóstico de sí mismo");
+        }
+        MedicalDiagnostic newParent = medicalDiagnosticRepository.findById(newParentId)
+                .orElseThrow(() -> new IllegalArgumentException("Diagnóstico padre no encontrado con ID: " + newParentId));
+        if (isAncestor(diagnostic, newParent)) {
+            throw new IllegalArgumentException(cycleMessage(diagnostic, newParent));
+        }
+        return newParent;
+    }
+
+    private static String cycleMessage(MedicalDiagnostic child, MedicalDiagnostic parent) {
+        return "No se puede asignar " + child.getDiagnosticCode() + " como sub-diagnóstico de " + parent.getDiagnosticCode()
+                + ": " + child.getDiagnosticCode() + " ya es ancestro de " + parent.getDiagnosticCode() + " (se formaría un ciclo)";
     }
 
     // true si "candidate" aparece en la cadena de ancestros de "diagnostic".

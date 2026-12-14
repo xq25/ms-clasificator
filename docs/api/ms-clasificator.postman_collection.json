@@ -4707,7 +4707,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"diagnosticCode\": \"I21\",\n  \"diagnosticName\": \"Infarto agudo de miocardio\"\n}",
+                  "raw": "{\n  \"diagnosticCode\": \"I21\",\n  \"diagnosticName\": \"Infarto agudo de miocardio\",\n  \"parentDiagnosticId\": 1\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -4774,7 +4774,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"diagnosticCode\": \"123\",\n  \"diagnosticName\": \"\"\n}",
+                  "raw": "{\n  \"diagnosticCode\": \"123\",\n  \"diagnosticName\": \"\",\n  \"parentDiagnosticId\": 1\n}",
                   "options": {
                     "raw": {
                       "language": "json"

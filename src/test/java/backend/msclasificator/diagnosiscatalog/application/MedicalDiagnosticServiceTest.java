@@ -67,6 +67,12 @@ class MedicalDiagnosticServiceTest {
         return dto;
     }
 
+    private static MedicalDiagnosticUpdateDTO updateDTO(String code, String name, Integer parentId) {
+        MedicalDiagnosticUpdateDTO dto = updateDTO(code, name);
+        dto.setParentDiagnosticId(parentId);
+        return dto;
+    }
+
     @Nested
     @DisplayName("findAll / searchByName / searchByCode / count")
     class Listados {
@@ -284,19 +290,131 @@ class MedicalDiagnosticServiceTest {
         }
 
         @Test
-        @DisplayName("válido: cambia código y nombre, conserva el padre")
+        @DisplayName("válido: cambia código y nombre, conserva el padre enviado")
         void valido() {
             when(medicalDiagnosticRepository.findById(2)).thenReturn(Optional.of(infarto));
             when(medicalDiagnosticRepository.findByDiagnosticCodeIncludingRetired("I21")).thenReturn(Optional.of(infarto));
             when(medicalDiagnosticRepository.save(infarto)).thenReturn(infarto);
             when(mapper.toResponseDTO(infarto)).thenReturn(responseDTO);
 
-            ApiResponse<MedicalDiagnosticResponseDTO> r = service.update(2, updateDTO("I21", "IAM"));
+            ApiResponse<MedicalDiagnosticResponseDTO> r = service.update(2, updateDTO("I21", "IAM", 1));
 
             assertThat(r.isSuccess()).isTrue();
             assertThat(r.getMessage()).isEqualTo("Diagnóstico médico actualizado exitosamente");
             assertThat(infarto.getDiagnosticName()).isEqualTo("IAM");
             assertThat(infarto.getParentDiagnostic()).isSameAs(cardiopatiaIsquemica);
+            // El padre no cambia: no se consulta si está en una categoría
+            verifyNoInteractions(categoryDiagnosticRepository);
+        }
+
+        @Nested
+        @DisplayName("cambio de padre (bug #27)")
+        class CambioDePadre {
+
+            private final MedicalDiagnostic angina = MedicalDiagnostic.builder().id(3).diagnosticCode("I24").diagnosticName("Angina").build();
+
+            private void existe(MedicalDiagnostic d) {
+                when(medicalDiagnosticRepository.findById(d.getId())).thenReturn(Optional.of(d));
+                when(medicalDiagnosticRepository.findByDiagnosticCodeIncludingRetired(d.getDiagnosticCode())).thenReturn(Optional.of(d));
+            }
+
+            @Test
+            @DisplayName("asigna un padre nuevo")
+            void asigna() {
+                existe(cardiopatiaIsquemica);
+                when(medicalDiagnosticRepository.findById(3)).thenReturn(Optional.of(angina));
+                when(medicalDiagnosticRepository.save(cardiopatiaIsquemica)).thenReturn(cardiopatiaIsquemica);
+                when(mapper.toResponseDTO(cardiopatiaIsquemica)).thenReturn(responseDTO);
+
+                ApiResponse<MedicalDiagnosticResponseDTO> r = service.update(1, updateDTO("I20", "Cardiopatía isquémica", 3));
+
+                assertThat(r.isSuccess()).isTrue();
+                assertThat(cardiopatiaIsquemica.getParentDiagnostic()).isSameAs(angina);
+            }
+
+            @Test
+            @DisplayName("cambia de un padre a otro directamente")
+            void reasigna() {
+                existe(infarto);
+                when(medicalDiagnosticRepository.findById(3)).thenReturn(Optional.of(angina));
+                when(medicalDiagnosticRepository.save(infarto)).thenReturn(infarto);
+
+                assertThat(service.update(2, updateDTO("I21", "IAM", 3)).isSuccess()).isTrue();
+                assertThat(infarto.getParentDiagnostic()).isSameAs(angina);
+            }
+
+            @Test
+            @DisplayName("null: queda como diagnóstico raíz")
+            void quitaPadre() {
+                existe(infarto);
+                when(medicalDiagnosticRepository.save(infarto)).thenReturn(infarto);
+
+                assertThat(service.update(2, updateDTO("I21", "IAM", null)).isSuccess()).isTrue();
+                assertThat(infarto.getParentDiagnostic()).isNull();
+            }
+
+            @Test
+            @DisplayName("su propio hijo como padre: error de ciclo sin guardar (caso reportado)")
+            void cicloDirecto() {
+                // I20 es padre de I21; se pide que I21 sea padre de I20
+                existe(cardiopatiaIsquemica);
+                when(medicalDiagnosticRepository.findById(2)).thenReturn(Optional.of(infarto));
+
+                ApiResponse<MedicalDiagnosticResponseDTO> r = service.update(1, updateDTO("I20", "Otro nombre", 2));
+
+                assertThat(r.isSuccess()).isFalse();
+                assertThat(r.getMessage()).isEqualTo("No se puede asignar I20 como sub-diagnóstico de I21: I20 ya es ancestro de I21 (se formaría un ciclo)");
+                assertThat(cardiopatiaIsquemica.getParentDiagnostic()).isNull();
+                assertThat(cardiopatiaIsquemica.getDiagnosticName()).isEqualTo("Cardiopatía isquémica");
+                verify(medicalDiagnosticRepository, never()).save(any());
+            }
+
+            @Test
+            @DisplayName("un descendiente lejano como padre: error de ciclo sin guardar")
+            void cicloIndirecto() {
+                MedicalDiagnostic nieto = MedicalDiagnostic.builder().id(4).diagnosticCode("I21.0").parentDiagnostic(infarto).build();
+                existe(cardiopatiaIsquemica);
+                when(medicalDiagnosticRepository.findById(4)).thenReturn(Optional.of(nieto));
+
+                ApiResponse<MedicalDiagnosticResponseDTO> r = service.update(1, updateDTO("I20", "x", 4));
+
+                assertThat(r.getMessage()).isEqualTo("No se puede asignar I20 como sub-diagnóstico de I21.0: I20 ya es ancestro de I21.0 (se formaría un ciclo)");
+                verify(medicalDiagnosticRepository, never()).save(any());
+            }
+
+            @Test
+            @DisplayName("sí mismo como padre: error sin guardar")
+            void mismoId() {
+                existe(cardiopatiaIsquemica);
+
+                assertThat(service.update(1, updateDTO("I20", "x", 1)).getMessage())
+                        .isEqualTo("Un diagnóstico no puede ser sub-diagnóstico de sí mismo");
+                verify(medicalDiagnosticRepository, never()).save(any());
+            }
+
+            @Test
+            @DisplayName("padre inexistente o retirado: error sin guardar")
+            void padreInexistente() {
+                existe(cardiopatiaIsquemica);
+                when(medicalDiagnosticRepository.findById(99)).thenReturn(Optional.empty());
+
+                assertThat(service.update(1, updateDTO("I20", "x", 99)).getMessage())
+                        .isEqualTo("Diagnóstico padre no encontrado con ID: 99");
+                verify(medicalDiagnosticRepository, never()).save(any());
+            }
+
+            @Test
+            @DisplayName("asignado a una categoría de dataset: no cambia de padre")
+            void enCategoria() {
+                existe(infarto);
+                when(categoryDiagnosticRepository.existsByMedicalDiagnosticIdIncludingRetired(2)).thenReturn(true);
+
+                ApiResponse<MedicalDiagnosticResponseDTO> r = service.update(2, updateDTO("I21", "IAM", null));
+
+                assertThat(r.getMessage()).isEqualTo("No se puede cambiar el diagnóstico padre de I21 porque está asignado a una categoría dentro de un dataset.");
+                assertThat(infarto.getParentDiagnostic()).isSameAs(cardiopatiaIsquemica);
+                verify(medicalDiagnosticRepository, never()).save(any());
+            }
         }
     }
 
