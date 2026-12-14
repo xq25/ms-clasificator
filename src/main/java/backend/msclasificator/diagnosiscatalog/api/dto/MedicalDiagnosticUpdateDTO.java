@@ -21,5 +21,8 @@ public class MedicalDiagnosticUpdateDTO {
     @NotBlank(message = "El nombre del diagnóstico no puede estar vacío")
     private String diagnosticName;
 
+    // Bug #27: padre nuevo; null lo deja como diagnóstico raíz (PUT reemplaza el recurso completo)
+    private Integer parentDiagnosticId;
+
 }
 
