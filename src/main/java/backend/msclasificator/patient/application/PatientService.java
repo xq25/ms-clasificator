@@ -173,6 +173,19 @@ public class    PatientService {
     public ApiResponse<PatientSummaryDTO> create(PatientCreateDTO patientCreateDTO) {
         // ADR-014: solo admin y doctores modifican datos clínicos (el paciente solo los consulta)
         accessPolicy.requireClinicalWrite();
+        return save(patientCreateDTO, true);
+    }
+
+    /**
+     * ADR-016: alta del paciente desde el registro público, que orquesta ms-security por el canal interno (secretKey).
+     * ms-security ya asignó el rol patient al usuario: aquí no se pide otra vez. Mismas validaciones que create.
+     */
+    @Transactional
+    public ApiResponse<PatientSummaryDTO> createForRegistration(PatientCreateDTO patientCreateDTO) {
+        return save(patientCreateDTO, false);
+    }
+
+    private ApiResponse<PatientSummaryDTO> save(PatientCreateDTO patientCreateDTO, boolean assignRole) {
         try {
             if (patientCreateDTO == null) {
                 return ApiResponse.error("El DTO no puede ser nulo");
@@ -202,6 +215,9 @@ public class    PatientService {
 
             // El usuario pasa a ser paciente: su Actor en caché ya no sirve (ADR-014)
             actorDirectory.evict(patientCreateDTO.getUserId());
+            if (!assignRole) {
+                return ApiResponse.success(patientMapper.toSummaryDTO(saved), "Paciente registrado exitosamente.");
+            }
             // Último paso: si falla, lanza SecurityServiceException y se revierte el guardado
             this.identityProvider.assignDefaultRole(patientCreateDTO.getUserId(), "patient");
 

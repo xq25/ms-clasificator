@@ -1,6 +1,6 @@
 # Endpoints internos (ms-security)
 
-> Generado a partir del código de `main`. Convenciones comunes (autenticación, formato de respuesta, paginación, fechas y códigos de error) en [README.md](README.md).
+> Generado a partir del código de `main`; actualizado con el [ADR-015](../adr/ADR-015-registro-de-pacientes-por-el-canal-interno.md): `register/doctor` y `register/patient` ya no existen. Convenciones comunes (autenticación, formato de respuesta, paginación, fechas y códigos de error) en [README.md](README.md).
 
 ## Índice
 
@@ -8,12 +8,11 @@
 
 | Método | Ruta | Acción |
 |---|---|---|
-| `GET` | `/api/public/internal/exist-relation/{userId}` | ¿El usuario es doctor o paciente? |
+| `GET` | `/api/public/internal/exist-relation/{userId}` | ¿El usuario es doctor o paciente? (`secretKey`) |
 | `GET` | `/api/public/internal/exist-relation-doctor/{userId}` | ¿El usuario es doctor? |
 | `GET` | `/api/public/internal/exist-relation-patient/{userId}` | ¿El usuario es paciente? |
 | `GET` | `/api/public/internal/exists-doctor-in-area/{doctorId}/{evaluationAreaId}` | ¿El doctor pertenece al área? |
-| `POST` | `/api/public/internal/register/doctor` | Registrar (lo llama ms-security) |
-| `POST` | `/api/public/internal/register/patient` | Registrar (lo llama ms-security) |
+| `POST` | `/api/public/internal/patients` | Crear el paciente de un usuario recién registrado (`secretKey`, lo llama ms-security) |
 
 ## Internos
 
@@ -21,7 +20,7 @@
 
 `GET {{baseUrl}}/api/public/internal/exist-relation/{userId}`
 
-- **Autenticación:** ninguna (endpoint público para ms-security)
+- **Autenticación:** cabecera `secretKey` (la llama ms-security antes de borrar un usuario). Sin ella o distinta: `401` "Acceso interno no autorizado"
 
 | Parámetro | Ubicación | Tipo | Requerido |
 |---|---|---|---|
@@ -90,50 +89,20 @@ true
 
 ---
 
-### Registrar (lo llama ms-security)
+### Crear el paciente de un usuario recién registrado
 
-`POST {{baseUrl}}/api/public/internal/register/doctor`
+`POST {{baseUrl}}/api/public/internal/patients`
 
-- **Autenticación:** ninguna (endpoint público para ms-security)
-
-**Cuerpo (`application/json`, `DoctorCreateDTO`):**
-
-| Campo | Tipo | Reglas |
-|---|---|---|
-| `code` | String | obligatorio (no vacío) |
-| `userId` | String | obligatorio (no vacío), obligatorio |
-
-✅ Ejemplo válido:
-
-```json
-{
-  "code": "MED-01",
-  "userId": "69e1b37c482e1e8bb42296f4"
-}
-```
-
-**Respuesta exitosa — `200`:**
-
-```json
-true
-```
-
----
-
-### Registrar (lo llama ms-security)
-
-`POST {{baseUrl}}/api/public/internal/register/patient`
-
-- **Autenticación:** ninguna (endpoint público para ms-security)
+- **Autenticación:** cabecera `secretKey`. La llama ms-security dentro de su registro público ([ADR-015](../adr/ADR-015-registro-de-pacientes-por-el-canal-interno.md)); no asigna el rol `patient`, que ms-security ya asignó.
 
 **Cuerpo (`application/json`, `PatientCreateDTO`):**
 
 | Campo | Tipo | Reglas |
 |---|---|---|
 | `document` | String | obligatorio (no vacío), patrón `^(TI|CC)\d{6,11}$` |
-| `dob` | Date | obligatorio, fecha `yyyy-MM-dd` |
-| `sex` | String | obligatorio, obligatorio (no vacío) |
-| `userId` | String | obligatorio, obligatorio (no vacío) |
+| `dob` | Date | obligatorio, fecha `yyyy-MM-dd`, no futura |
+| `sex` | String | obligatorio (no vacío) |
+| `userId` | String | obligatorio (no vacío); debe existir en ms-security y no tener paciente |
 
 ✅ Ejemplo válido:
 
@@ -146,10 +115,8 @@ true
 }
 ```
 
-**Respuesta exitosa — `200`:**
+**Respuesta exitosa — `201`:** `ApiResponse` con el `PatientSummaryDTO` y el mensaje "Paciente registrado exitosamente.".
 
-```json
-true
-```
+**Errores:** `400` con el motivo ("Ya existe un paciente con el documento: …", "La fecha de nacimiento no puede ser futura", validación del cuerpo…); `401` sin `secretKey`.
 
 ---
