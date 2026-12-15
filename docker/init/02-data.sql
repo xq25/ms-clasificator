@@ -12,6 +12,10 @@
 -- BLOQUE 1 — DIAGNÓSTICOS PADRE (parent_diagnostic_id = NULL)
 -- =====================================================================
 
+-- Bug #29: el cliente mysql de docker-entrypoint-initdb.d no declara charset (default auto -> latin1).
+-- Sin esta línea los acentos quedan doble codificados ("Cólera" -> "CÃ³lera").
+SET NAMES utf8mb4;
+
 INSERT IGNORE INTO medical_diagnostic (id, diagnostic_code, diagnostic_name, parent_diagnostic_id) VALUES
 
 -- ── Capítulo I: Enfermedades infecciosas y parasitarias (A00–B99) ──
