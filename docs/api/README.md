@@ -1,6 +1,6 @@
 # API de ms-clasificator — guía de consumo para el front
 
-Documentación de consumo de los 131 endpoints de ms-clasificator, generada a partir del código de `main` y verificada contra el servicio en ejecución. Cada documento por feature trae, por endpoint, la ruta, los parámetros, las reglas del cuerpo, un ejemplo válido, la respuesta exitosa, un ejemplo inválido de validación y los errores de negocio posibles.
+Documentación de consumo de los 135 endpoints de ms-clasificator, generada a partir del código de `main` y verificada contra el servicio en ejecución. Cada documento por feature trae, por endpoint, la ruta, los parámetros, las reglas del cuerpo, un ejemplo válido, la respuesta exitosa, un ejemplo inválido de validación y los errores de negocio posibles.
 
 | Documento | Contenido |
 |---|---|
@@ -13,6 +13,7 @@ Documentación de consumo de los 131 endpoints de ms-clasificator, generada a pa
 | [clasificacion.md](clasificacion.md) | Clasificación por deslizamiento y sus sub-diagnósticos |
 | [interno.md](interno.md) | Endpoints públicos que consume ms-security (no son para el front) |
 | [ms-clasificator.postman_collection.json](ms-clasificator.postman_collection.json) | Colección de Postman (v2.1) con todos los endpoints y ejemplos |
+| [ms-clasificator.postman_environment.json](ms-clasificator.postman_environment.json) | Environment de Postman de ejemplo (`baseUrl` de Docker; `token` y `secretKey` vacíos) |
 
 ---
 
