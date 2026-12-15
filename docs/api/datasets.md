@@ -240,10 +240,20 @@ Otros mensajes de éxito posibles: `Datasets encontrados para el diagnóstico m�
 }
 ```
 
+**Tipo sin dataset — `200`:** no es un error. Responde `success: true` con `data: null` (bug #28):
+
+```json
+{
+  "success": true,
+  "message": "El tipo de imagen medica con ID: {medicalImageTypeId} no tiene un Dataset asignado",
+  "data": null,
+  "timestamp": "2026-11-28T15:01:16.343"
+}
+```
+
 **Errores de negocio — `400`** (`success: false`, en `message`):
 
 - `Tipo de imagen medica no encontrada con ID: {medicalImageTypeId}`
-- `No se encontró un Dataset asignado a clasificar el tipo de imagen medica con ID: {medicalImageTypeId}`
 
 **Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 

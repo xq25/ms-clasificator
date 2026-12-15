@@ -93,8 +93,13 @@ public class DatasetService {
                 return ApiResponse.error("Tipo de imagen medica no encontrada con ID: " + medicalImageTypeId);
             }
 
-            DatasetResponseDTO dataset = this.datasetRepository.findByMedicalImageTypeId(medicalImageTypeId).map(datasetMappers::toResponseDTO)
-                    .orElseThrow(() -> new IllegalArgumentException("No se encontró un Dataset asignado a clasificar el tipo de imagen medica con ID: " + medicalImageTypeId));
+            // Bug #28: un tipo sin dataset es un estado normal (el menú y el Panel consultan todos los tipos),
+            // no un error: 200 con data null. El 400 queda para un tipo inexistente.
+            DatasetResponseDTO dataset = this.datasetRepository.findByMedicalImageTypeId(medicalImageTypeId)
+                    .map(datasetMappers::toResponseDTO).orElse(null);
+            if (dataset == null) {
+                return ApiResponse.success(null, "El tipo de imagen medica con ID: " + medicalImageTypeId + " no tiene un Dataset asignado");
+            }
 
             return ApiResponse.success(dataset, "Dataset encontrado para el tipo de imagen medica con ID: " + medicalImageTypeId);
 
