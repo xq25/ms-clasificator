@@ -27,6 +27,10 @@
 --     la unicidad es solo entre tipos activos y la valida el servicio.
 -- =============================================================
 
+-- Bug #29: el cliente mysql de docker-entrypoint-initdb.d no declara charset (default auto -> latin1).
+-- Sin esta línea los acentos quedan doble codificados ("Cólera" -> "CÃ³lera").
+SET NAMES utf8mb4;
+
     create table clinical_record (
         id integer not null auto_increment,
         patient_id integer not null,
