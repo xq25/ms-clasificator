@@ -94,7 +94,7 @@ Spring Boot traduce cada variable a su propiedad (`STORAGE_MINIO_ENDPOINT` → `
 | `MS_SECRET_KEY` | Clave compartida con ms-security (`ms.secret.key`). Obligatoria: sin ella el servicio no arranca. |
 | `SPRING_DATASOURCE_URL` | URL JDBC de MySQL. |
 | `SPRING_DATASOURCE_USERNAME` | Usuario de MySQL. |
-| `SPRING_DATASOURCE_PASSWORD` | Contraseña de MySQL. |
+| `SPRING_DATASOURCE_PASSWORD` | Contraseña de MySQL. En Docker la pasa el compose. |
 | `STORAGE_MINIO_ENDPOINT` | URL de MinIO (`http://minio:9000` en Docker). |
 | `STORAGE_MINIO_BUCKET` | Bucket de las imágenes (`medical-images` en Docker). |
 | `STORAGE_MINIO_ACCESS_KEY` | Usuario de MinIO (en Docker, el usuario limitado al bucket, no root). |
@@ -104,7 +104,7 @@ Spring Boot traduce cada variable a su propiedad (`STORAGE_MINIO_ENDPOINT` → `
 | `SPRING_PROFILES_ACTIVE` | Perfiles activos. La imagen Docker fija `dev,docker`. |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `S3_BUCKET_NAME` | Solo perfil `prod` (S3). |
 
-> Las variables `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USERNAME` y `MYSQL_PASSWORD` que hoy pasa el compose no las lee ninguna propiedad: la conexión la dan las `SPRING_DATASOURCE_*` o, si faltan, `application-docker.properties`.
+> En Docker, el compose del repositorio raíz pasa la conexión con `SPRING_DATASOURCE_*` (a partir de `MYSQL_DATABASE` y `MYSQL_ROOT_PASSWORD` del `.env`). `application-docker.properties` ya no trae contraseña: si falta `SPRING_DATASOURCE_PASSWORD`, rige la de `application.properties` (la de local).
 
 Detalle completo de todas las variables del proyecto: [../docs/VARIABLES-DE-ENTORNO.md](../docs/VARIABLES-DE-ENTORNO.md) (repositorio raíz).
 
