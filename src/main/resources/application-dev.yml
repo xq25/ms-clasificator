@@ -22,8 +22,8 @@ spring:
 storage:
   minio:
     endpoint: http://localhost:9000
-    access-key: minioadmin          # usuario por defecto de MinIO
-    secret-key: minioadmin          # contraseña por defecto de MinIO
+    access-key: ${STORAGE_MINIO_ACCESS_KEY}   # en local, del .env
+    secret-key: ${STORAGE_MINIO_SECRET_KEY}   # en local, del .env
     bucket: ms-clasificator-dev     # se crea automáticamente si no existe
 
 # ============================================================

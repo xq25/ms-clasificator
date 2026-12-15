@@ -63,12 +63,21 @@ La base de datos se crea la primera vez que el volumen de MySQL está vacío con
 
 Requisitos: JDK 17, MySQL 8, MinIO y ms-security corriendo en `localhost:8080`.
 
-1. Levanta MySQL y MinIO. El `docker-compose.yml` de este repositorio sirve para eso:
+1. Crea el archivo `.env` en la raíz de este repositorio a partir de [.env.example](.env.example) y llena los valores. El archivo no se versiona (`.gitignore`). Lo leen tanto Spring (`spring.config.import=optional:file:.env[.properties]`) como el `docker-compose.yml` local:
+
+   | Clave | Para qué |
+   |---|---|
+   | `MS_SECRET_KEY` | El mismo valor que `MS_SECRET_KEY` de ms-security |
+   | `MYSQL_PASSWORD` | Contraseña de root de MySQL |
+   | `STORAGE_MINIO_ACCESS_KEY` | Usuario de MinIO |
+   | `STORAGE_MINIO_SECRET_KEY` | Contraseña de MinIO |
+
+   Spring busca `.env` en la carpeta desde la que se arranca: corre el servicio desde la raíz del repositorio (o configura esa carpeta como directorio de trabajo en el IDE).
+2. Levanta MySQL y MinIO. El `docker-compose.yml` de este repositorio sirve para eso:
    ```bash
    docker compose up -d mysql minio
    ```
    Si la base ya existía, ejecuta a mano `docker/init/01-schema.sql` y luego `02-data.sql` contra `db-clasificator`.
-2. Define `MS_SECRET_KEY` con el mismo valor que en ms-security. Sin ella el servicio no arranca.
 3. Arranca el servicio (perfil `dev` por defecto):
    ```bash
    ./mvnw spring-boot:run
@@ -87,11 +96,12 @@ Requisitos: JDK 17, MySQL 8, MinIO y ms-security corriendo en `localhost:8080`.
 
 ## Variables de entorno
 
-Spring Boot traduce cada variable a su propiedad (`STORAGE_MINIO_ENDPOINT` → `storage.minio.endpoint`). Si no se definen, rigen los valores de los archivos de propiedades.
+Spring Boot traduce cada variable a su propiedad (`STORAGE_MINIO_ENDPOINT` → `storage.minio.endpoint`). Si no se definen, rigen los archivos de propiedades, que no traen contraseñas: en local salen del `.env` (ver *En local*).
 
 | Variable | Para qué |
 |---|---|
 | `MS_SECRET_KEY` | Clave compartida con ms-security (`ms.secret.key`). Obligatoria: sin ella el servicio no arranca. |
+| `MYSQL_PASSWORD` | Contraseña de MySQL en local (la usa `spring.datasource.password`). En Docker manda `SPRING_DATASOURCE_PASSWORD`. |
 | `SPRING_DATASOURCE_URL` | URL JDBC de MySQL. |
 | `SPRING_DATASOURCE_USERNAME` | Usuario de MySQL. |
 | `SPRING_DATASOURCE_PASSWORD` | Contraseña de MySQL. En Docker la pasa el compose. |
@@ -104,7 +114,7 @@ Spring Boot traduce cada variable a su propiedad (`STORAGE_MINIO_ENDPOINT` → `
 | `SPRING_PROFILES_ACTIVE` | Perfiles activos. La imagen Docker fija `dev,docker`. |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `S3_BUCKET_NAME` | Solo perfil `prod` (S3). |
 
-> En Docker, el compose del repositorio raíz pasa la conexión con `SPRING_DATASOURCE_*` (a partir de `MYSQL_DATABASE` y `MYSQL_ROOT_PASSWORD` del `.env`). `application-docker.properties` ya no trae contraseña: si falta `SPRING_DATASOURCE_PASSWORD`, rige la de `application.properties` (la de local).
+> En Docker, el compose del repositorio raíz pasa la conexión con `SPRING_DATASOURCE_*` (a partir de `MYSQL_DATABASE` y `MYSQL_ROOT_PASSWORD` del `.env`). Ningún archivo de propiedades trae contraseñas: si falta `SPRING_DATASOURCE_PASSWORD`, el servicio no arranca.
 
 Detalle completo de todas las variables del proyecto: [../docs/VARIABLES-DE-ENTORNO.md](../docs/VARIABLES-DE-ENTORNO.md) (repositorio raíz).
 
