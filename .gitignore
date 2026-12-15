@@ -4,7 +4,6 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 
-src/main/resources/application.properties
 
 
 ### STS ###
@@ -34,3 +33,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Valores locales (secretos) ###
+.env

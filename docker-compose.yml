@@ -8,14 +8,14 @@ services:
     ports:
       - "3306:3306"
     environment:
-      MYSQL_ROOT_PASSWORD: jacobo123
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD}
       MYSQL_DATABASE: db-clasificator
     volumes:
       - mysql_data:/var/lib/mysql
       # Solo se ejecuta la primera vez que el volumen está vacío
       - ./docker/init:/docker-entrypoint-initdb.d
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pjacobo123"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -27,8 +27,8 @@ services:
       - "9000:9000"   # API S3-compatible
       - "9001:9001"   # Consola web (http://localhost:9001)
     environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
+      MINIO_ROOT_USER: ${STORAGE_MINIO_ACCESS_KEY}
+      MINIO_ROOT_PASSWORD: ${STORAGE_MINIO_SECRET_KEY}
     volumes:
       - minio_data:/data
     command: server /data --console-address ":9001"
@@ -46,4 +46,5 @@ volumes:
 # docker-compose up -d mysql     → solo MySQL con datos iniciales
 # docker-compose up -d minio     → solo MinIO
 # docker-compose up -d           → ambos servicios
-# Consola MinIO: http://localhost:9001 (minioadmin / minioadmin)
+# Consola MinIO: http://localhost:9001 (usuario y contraseña del .env)
+# Las credenciales salen del .env de esta carpeta (copia .env.example).
