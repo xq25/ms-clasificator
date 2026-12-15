@@ -144,16 +144,18 @@ class DatasetServiceTest {
         }
 
         @Test
-        @DisplayName("tipo sin dataset: error")
+        @DisplayName("tipo sin dataset: éxito con data null, no es un error (bug #28)")
         void tipoSinDataset() {
             when(medicalImageTypeRepository.existsById(5)).thenReturn(true);
             when(datasetRepository.findByMedicalImageTypeId(5)).thenReturn(Optional.empty());
 
             ApiResponse<DatasetResponseDTO> response = service.findByMedicalImageTypeId(5);
 
-            assertThat(response.isSuccess()).isFalse();
+            assertThat(response.isSuccess()).isTrue();
+            assertThat(response.getData()).isNull();
             assertThat(response.getMessage())
-                    .isEqualTo("No se encontró un Dataset asignado a clasificar el tipo de imagen medica con ID: 5");
+                    .isEqualTo("El tipo de imagen medica con ID: 5 no tiene un Dataset asignado");
+            verify(datasetMapper, never()).toResponseDTO(any());
         }
 
         @Test
