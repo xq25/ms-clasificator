@@ -208,6 +208,22 @@ class ImageClassificationServiceTest {
         }
 
         @Test
+        @DisplayName("categoría sin sub-diagnósticos vigentes: error y no guarda")
+        void categoriaVacia() {
+            stubHastaAutorizacion();
+            when(datasetCategoryRepository.findById(31)).thenReturn(Optional.of(positivo));
+            when(imageClassificationRepository.findByDoctorIdAndMedicalImageId(2, 50)).thenReturn(Optional.empty());
+            when(categoryDiagnosticRepository.findDefinitionAt(eq(31), any(LocalDateTime.class))).thenReturn(List.of());
+
+            ApiResponse<ImageClassificationResponseDTO> response = service.create(dto);
+
+            assertThat(response.isSuccess()).isFalse();
+            assertThat(response.getMessage())
+                    .isEqualTo("La categoría \"Positivo\" no tiene sub-diagnósticos; no se puede clasificar en ella");
+            verify(imageClassificationRepository, never()).save(any());
+        }
+
+        @Test
         @DisplayName("válido: guarda doctor, imagen, fecha y categoría; responde con los diagnósticos de la categoría")
         void valido() {
             MedicalDiagnostic i204 = MedicalDiagnostic.builder().id(301).diagnosticCode("I20.4").build();

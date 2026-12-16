@@ -338,6 +338,7 @@
 - `Imagen médica no encontrada con ID: {medicalImgId}`
 - `Categoría no encontrada con ID: {datasetCategoryId}`
 - `Ya existe un diagnóstico dado por ese doctor a esa imagen médica`
+- `La categoría "{name}" no tiene sub-diagnósticos; no se puede clasificar en ella` (la categoría no tiene sub-diagnósticos vigentes al deslizar)
 
 **Seguridad:** `401` sin token o token inválido · `403` sin permiso para esta ruta (o paciente que intenta modificar datos clínicos) · `503` si ms-security no responde. Datos ajenos al usuario: `400` "no encontrado" (README, sección 2.1).
 
