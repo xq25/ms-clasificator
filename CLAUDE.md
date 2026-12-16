@@ -93,6 +93,7 @@ Archivo base: `application.properties`. Sobreescrituras: `application-dev.yml`, 
 ## Esquema e inicialización de la BD (ADR-011)
 - **Esquema versionado:** `docker/init/01-schema.sql` (generado desde las entidades y revisado). La app usa `spring.jpa.hibernate.ddl-auto=validate`: **si cambias una entidad, actualiza `01-schema.sql`** o la app no arranca.
 - **Datos:** `docker/init/02-data.sql` (catálogos, `INSERT IGNORE`).
+- **Usuarios de demostración (ADR-016):** `docker/init/03-usuarios-demo.sql` — 2 médicos y 2 pacientes con historias clínicas, enlazados por `user_id` a los `_id` fijos de ms-security (ADR-026 de ms-security). Idempotente; ids de catálogo por código o nombre.
 - Docker: MySQL los ejecuta en orden (`docker-entrypoint-initdb.d`) solo cuando el volumen está vacío. Local: ejecutarlos a mano en orden contra `db-clasificator`.
 
 Catálogos que carga `02-data.sql`:
