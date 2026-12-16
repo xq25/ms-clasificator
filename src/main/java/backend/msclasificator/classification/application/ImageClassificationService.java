@@ -198,13 +198,19 @@ public class ImageClassificationService {
                 throw new IllegalArgumentException("Ya existe un diagnóstico dado por ese doctor a esa imagen médica");
             }
 
+            // Una categoría sin sub-diagnósticos vigentes dejaría la imagen sin diagnósticos (ADR-010/011)
+            LocalDateTime diagnosticDate = LocalDateTime.now();
+            if (categoryDiagnosticRepository.findDefinitionAt(datasetCategory.getId(), diagnosticDate).isEmpty()) {
+                return ApiResponse.error("La categoría \"" + datasetCategory.getName()
+                        + "\" no tiene sub-diagnósticos; no se puede clasificar en ella");
+            }
 
             ImageClassification imageDiagnostic = imageDiagnosticMapper.toEntity(imageDiagnosticCreateDTO);
             imageDiagnostic.setDoctor(doctor);
             imageDiagnostic.setMedicalImg(medicalImg);
             imageDiagnostic.setDatasetCategory(datasetCategory);
             //agregamos la fecha actual al crear el diagnostico
-            imageDiagnostic.setDiagnosticDate(LocalDateTime.now());
+            imageDiagnostic.setDiagnosticDate(diagnosticDate);
 
             return ApiResponse.success(toResponse(imageDiagnosticRepository.save(imageDiagnostic)), "Diagnóstico de imagen creado exitosamente");
 
