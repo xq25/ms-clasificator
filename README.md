@@ -57,7 +57,7 @@ docker compose up -d --build
 
 El compose levanta MySQL, MinIO, ms-security y este servicio. La imagen arranca con los perfiles `dev,docker`. Desde afuera se llega por nginx: `http://localhost/api/clasificator/...` (nginx quita el prefijo `/api/clasificator`).
 
-La base de datos se crea la primera vez que el volumen de MySQL está vacío con [docker/init/01-schema.sql](docker/init/01-schema.sql) (esquema) y [docker/init/02-data.sql](docker/init/02-data.sql) (catálogos). La app usa `ddl-auto=validate`: si cambias una entidad, actualiza `01-schema.sql` (ADR-011).
+La base de datos se crea la primera vez que el volumen de MySQL está vacío con [docker/init/01-schema.sql](docker/init/01-schema.sql) (esquema), [docker/init/02-data.sql](docker/init/02-data.sql) (catálogos) y [docker/init/03-usuarios-demo.sql](docker/init/03-usuarios-demo.sql) (usuarios de demostración, ver abajo). La app usa `ddl-auto=validate`: si cambias una entidad, actualiza `01-schema.sql` (ADR-011).
 
 ### En local
 
@@ -77,12 +77,33 @@ Requisitos: JDK 17, MySQL 8, MinIO y ms-security corriendo en `localhost:8080`.
    ```bash
    docker compose up -d mysql minio
    ```
-   Si la base ya existía, ejecuta a mano `docker/init/01-schema.sql` y luego `02-data.sql` contra `db-clasificator`.
+   Si la base ya existía, ejecuta a mano `docker/init/01-schema.sql`, luego `02-data.sql` y `03-usuarios-demo.sql` contra `db-clasificator`.
 3. Arranca el servicio (perfil `dev` por defecto):
    ```bash
    ./mvnw spring-boot:run
    ```
    Queda en `http://localhost:8081`.
+
+### Usuarios de demostración
+
+[docker/init/03-usuarios-demo.sql](docker/init/03-usuarios-demo.sql) (ADR-016) enlaza los usuarios fijos de ms-security (ADR-026 de ms-security, `docker/init/mongo-init.js`) por su `_id` de Mongo:
+
+| `user_id` | Rol | Persona | En ms-clasificator |
+|---|---|---|---|
+| `6b22fe2235a4f33640000003` | `doctor` | Felipe Buitrago Carmona | Doctor `MED-FBC-01`, áreas NEURO y PULMON |
+| `6b22fe2235a4f33640000004` | `doctor` | Jacobo Quintero Ramirez | Doctor `MED-JQR-01`, áreas CARDIO y OFTALMO |
+| `6b22fe2235a4f33640000005` | `patient` | Felipe Buitrago Carmona (cuenta `+paciente`) | Paciente `CC9000000005`, 3 historias clínicas |
+| `6b22fe2235a4f33640000006` | `patient` | Jacobo Quintero Ramirez (cuenta `+paciente`) | Paciente `CC9000000006`, 3 historias clínicas |
+
+Los dos administradores (`…0001` y `…0002`) no tienen fila en MySQL. Las historias traen signos vitales, laboratorios y diagnósticos CIE-10 ficticios. No hay imágenes: se suben desde el front. Los correos y contraseñas iniciales los define ms-security.
+
+El script es idempotente. Para correrlo a mano en una base que ya existe (con el contenedor `mysql` del compose raíz):
+
+```bash
+docker exec -i mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 db-clasificator' < docker/init/03-usuarios-demo.sql
+```
+
+En Git Bash antepón `MSYS_NO_PATHCONV=1`. Si un `user_id`, documento o código ya está en uso por otro registro, esa fila se omite. Con el servicio en marcha, el enlace usuario → doctor/paciente puede tardar hasta 5 minutos en verse (caché de `ActorDirectory`).
 
 ## Perfiles
 
